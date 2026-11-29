@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </style>
 </head>
-<body>
+<body class="login-page">
 
     <div class="mobile-container">
         <!-- Dekorasi Cangkir Kopi Atas -->
@@ -119,9 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Kartu Putih Melayang Form Login -->
         <main class="auth-card">
-            <h2 class="card-title">
-    Login <?= in_array(strtolower($_GET['role'] ?? ''), ['kasir', 'admin']) ? ucfirst(strtolower($_GET['role'])) : 'Petugas' ?>
-</h2>
+            <h2 class="card-title"><?= $judul_login ?></h2>
             <p class="card-subtitle">Masukkan akun untuk akses manajemen</p>
 
             <!-- Tampilkan Pesan Error Jika Ada -->
@@ -130,6 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form action="" method="POST" class="auth-form">
+                <input type="hidden" name="role" value="<?= $role_param ?>">
                 <!-- Token CSRF Wajib -->
                 <?= csrf_field() ?>
 
@@ -157,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Tombol Masuk -->
                 <button type="submit" class="btn-submit">
-                    <span>Masuk Admin</span>
+                    <span><?= $btn_text ?></span>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 12h14"></path>
                         <path d="m13 6 6 6-6 6"></path>

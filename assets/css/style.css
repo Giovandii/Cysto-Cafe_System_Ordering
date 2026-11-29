@@ -514,3 +514,118 @@ svg {
 .btn-checkout:hover {
     background-color: #B5A89E;
 }
+
+/* Halaman Pilihan Admin dan Kasir */
+.staff-home-page,
+.login-page {
+    min-height: 100vh;
+    padding: 30px;
+    background: linear-gradient(135deg, #f7f4ee, #eee7dc);
+}
+
+/* Container utama */
+.staff-home-page .mobile-container,
+.login-page .mobile-container {
+    width: 100%;
+    margin: 0 auto;
+    background-color: #faf8f4;
+    border: 1px solid #e5ddd2;
+}
+
+.staff-home-page .mobile-container {
+    max-width: 800px;
+    min-height: 400px;
+    padding: 65px 70px;
+    border-radius: 24px;
+    box-shadow: 0 15px 40px rgba(72, 48, 35, 0.08);
+}
+
+/* Judul */
+.staff-home-page h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+/* Pilihan Role */
+.staff-home-page .role-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 38px;
+}
+
+.staff-home-page .role-btn {
+    width: 100%;
+    max-width: 500px;
+    min-height: 68px;
+    padding: 18px 24px;
+    border-radius: 14px;
+    font-size: 18px;
+    transition: 0.2s ease;
+}
+
+.staff-home-page .role-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(72, 48, 35, 0.18);
+}
+
+/* Halaman Login */
+.login-page .mobile-container {
+    max-width: 800px;
+    padding: 50px 70px;
+    border-radius: 20px;
+}
+
+.login-page .auth-card {
+    width: 100%;
+    max-width: 600px;
+    margin: 35px auto 0;
+    padding: 40px 45px;
+}
+
+/* Tampilan Tablet */
+@media (max-width: 768px) {
+    .staff-home-page {
+        padding: 20px;
+    }
+
+    .staff-home-page .mobile-container {
+        max-width: 600px;
+        min-height: auto;
+        padding: 50px 30px;
+    }
+
+    .staff-home-page .role-menu {
+        margin-top: 30px;
+    }
+}
+
+/* Tampilan HP */
+@media (max-width: 600px) {
+    .staff-home-page,
+    .login-page {
+        padding: 0;
+    }
+
+    .staff-home-page .mobile-container,
+    .login-page .mobile-container {
+        min-height: 100vh;
+        padding: 50px 24px;
+        border-radius: 0;
+    }
+
+    .staff-home-page h1 {
+        font-size: 27px;
+    }
+
+    .staff-home-page .role-btn {
+        min-height: 65px;
+        font-size: 16px;
+    }
+
+    .login-page .auth-card {
+        padding: 30px 24px;
+    }
+}

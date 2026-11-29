@@ -135,15 +135,18 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cysto Cafe - Meja <?= e($nomor_meja) ?></title>
     <style>
+        /* PENGATURAN WARNA DAN JENIS FONT */
         :root {
             --bg-page: #F7F4EE;
             --color-primary: #5C4033;
             --color-primary-dark: #432E24;
             --color-text-title: #382519;
             --color-border: #C8B8A6;
-            --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            --font-heading: 'Poppins', sans-serif;
+            --font-main: 'Inter', sans-serif;
         }
 
+        /* PENGATURAN DASAR HALAMAN */
         * {
             margin: 0;
             padding: 0;
@@ -156,29 +159,10 @@ try {
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            font-family: var(--font-serif);
+            font-family: var(--font-main);
         }
 
-        .menu-card.out-of-stock {
-            opacity: 0.6;
-            filter: grayscale(100%);
-            position: relative;
-            pointer-events: none;
-        }
-        .badge-habis {
-            position: absolute;
-            top: 8px;
-            left: 8px;
-            background: #E53E3E;
-            color: #FFFFFF;
-            font-size: 10px;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 6px;
-            z-index: 2;
-            letter-spacing: 0.5px;
-        }
-
+        /* TAMPILAN UTAMA HALAMAN MENU */
         .mobile-container {
             width: 100%;
             max-width: 410px;
@@ -189,6 +173,7 @@ try {
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
         }
 
+        /* HEADER DAN IDENTITAS CAFE */
         .top-header {
             display: flex;
             justify-content: space-between;
@@ -213,6 +198,7 @@ try {
             font-weight: 700;
             color: var(--color-primary);
             letter-spacing: 0.5px;
+            font-family: var(--font-heading);
         }
 
         .table-pill {
@@ -228,6 +214,7 @@ try {
             font-weight: 700;
         }
 
+        /* KOLOM PENCARIAN MENU */
         .search-box {
             width: 100%;
             background-color: #FFFFFF;
@@ -240,34 +227,9 @@ try {
             margin-bottom: 18px;
         }
 
-        .card-img-wrap {
-            position: relative;
+        .search-box svg {
+            color: #8C7D70;
         }
-
-        /* ✅ Badge GoFood */
-        .ordered-badge {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            background-color: var(--color-primary);
-            color: #FFFFFF;
-            font-size: 11.5px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 12px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-            z-index: 5;
-            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            pointer-events: none;
-        }
-
-        /* ✅ Highlight kartu yang sudah dipesan */
-        .menu-card.is-ordered {
-            border: 1.5px solid var(--color-primary);
-            background-color: #FAF8F5;
-        }
-
-        .search-box svg { color: #8C7D70; }
 
         .search-box input {
             border: none;
@@ -279,6 +241,7 @@ try {
             color: var(--color-text-title);
         }
 
+        /* KATEGORI MENU */
         .category-tabs {
             display: flex;
             gap: 8px;
@@ -287,7 +250,9 @@ try {
             scrollbar-width: none;
         }
 
-        .category-tabs::-webkit-scrollbar { display: none; }
+        .category-tabs::-webkit-scrollbar {
+            display: none;
+        }
 
         .tab-btn {
             flex: 1;
@@ -310,6 +275,7 @@ try {
             border-color: var(--color-primary);
         }
 
+        /* DAFTAR DAN SUSUNAN KARTU MENU */
         .menu-grid-2col {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -327,8 +293,11 @@ try {
             transition: transform 0.2s ease;
         }
 
-        .menu-card:hover { transform: translateY(-3px); }
+        .menu-card:hover {
+            transform: translateY(-3px);
+        }
 
+        /* GAMBAR MENU */
         .card-img-wrap {
             width: 100%;
             height: 125px;
@@ -343,6 +312,7 @@ try {
             object-fit: cover;
         }
 
+        /* INFORMASI MENU */
         .card-body {
             padding: 10px 12px 12px 12px;
             display: flex;
@@ -351,7 +321,9 @@ try {
             gap: 6px;
         }
 
-        .card-info { flex: 1; }
+        .card-info {
+            flex: 1;
+        }
 
         .card-title {
             font-size: 13px;
@@ -359,7 +331,9 @@ try {
             color: var(--color-text-title);
             margin-bottom: 4px;
             line-height: 1.25;
+            font-family: var(--font-heading);
         }
+
         .card-desc {
             font-size: 11.5px;
             color: #8C7D70;
@@ -373,6 +347,7 @@ try {
             color: #6B5547;
         }
 
+        /* TOMBOL TAMBAH MENU */
         .btn-plus {
             width: 28px;
             height: 28px;
@@ -388,8 +363,54 @@ try {
             flex-shrink: 0;
         }
 
-        .btn-plus:hover { background-color: var(--color-primary-dark); }
+        .btn-plus:hover {
+            background-color: var(--color-primary-dark);
+        }
 
+        /* STATUS STOK DAN PESANAN */
+        .menu-card.out-of-stock {
+            opacity: 0.6;
+            filter: grayscale(100%);
+            position: relative;
+            pointer-events: none;
+        }
+
+        .badge-habis {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: #E53E3E;
+            color: #FFFFFF;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            z-index: 2;
+            letter-spacing: 0.5px;
+        }
+
+        .ordered-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background-color: var(--color-primary);
+            color: #FFFFFF;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            z-index: 5;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .menu-card.is-ordered {
+            border: 1.5px solid var(--color-primary);
+            background-color: #FAF8F5;
+        }
+
+        /* KERANJANG BAGIAN BAWAH */
         .bottom-cart-bar {
             position: fixed;
             bottom: 20px;
@@ -442,11 +463,18 @@ try {
             letter-spacing: 0.3px;
         }
 
-        .cart-arrow { display: flex; align-items: center; }
+        .cart-arrow {
+            display: flex;
+            align-items: center;
+        }
 
+        /* POP-UP CATATAN PESANAN */
         .modal-overlay {
             position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
             background: rgba(0, 0, 0, 0.55);
             display: none;
             align-items: flex-end;
@@ -469,11 +497,6 @@ try {
             box-shadow: 0 -10px 25px rgba(0,0,0,0.15);
         }
 
-        @keyframes slideUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-        }
-
         .modal-header {
             display: flex;
             justify-content: space-between;
@@ -485,6 +508,7 @@ try {
             font-size: 17px;
             font-weight: 700;
             color: var(--color-text-title);
+            font-family: var(--font-heading);
         }
 
         .btn-close-modal {
@@ -580,8 +604,20 @@ try {
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(92, 64, 51, 0.2);
         }
+
+        /* ANIMASI POP-UP */
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
     </style>
 </head>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <body>
 
     <div class="mobile-container">

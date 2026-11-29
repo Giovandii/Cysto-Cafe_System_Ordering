@@ -11,8 +11,7 @@ require_once __DIR__ . '/includes/koneksi.php';
     <!-- Memakai CSS Global yang sama di assets/css/style.css -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
-
+<body class="staff-home-page">
     <div class="mobile-container">
         <!-- Logo / Ikon Kopi -->
         <header class="header-deco">
