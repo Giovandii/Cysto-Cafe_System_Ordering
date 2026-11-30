@@ -1,12 +1,13 @@
 <?php
+// Proteksi Login & Anti-Cache
 require_once __DIR__ . '/../includes/auth.php';
 if (strtolower($_SESSION['role'] ?? '') !== 'admin') {
     header('Location: Login.php?role=admin');
     exit;
 }
 
-// Aktifkan jika halaman ini hanya boleh dibuka admin:
-// if (strtolower($_SESSION['role'] ?? '') !== 'admin') { header('Location: LoginForAdmin.php?role=admin'); exit; }
+$page_title = "Kelola Item - Cafe Menu";
+require_once __DIR__ . '/../includes/koneksi.php';
 
 $active_menu = 'kelola_item';   // menandai menu aktif di sidebar.php
 
