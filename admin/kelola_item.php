@@ -21,6 +21,7 @@ $cfg = [
     'harga'  => 'harga',
     'stok'   => 'stok',
     'gambar' => 'gambar',
+    'deskripsi' => 'deskripsi',
     // Kolom varian opsional. Dipakai otomatis kalau kolomnya ada di tabel.
     // Untuk mengaktifkan: ALTER TABLE menu ADD COLUMN varian VARCHAR(50);
     'varian' => 'varian',
@@ -73,7 +74,9 @@ function ambil_items(array $cfg, string $filter, string $by, string $q, ?string 
     $kolom = [
         "{$cfg['id']} AS id", "{$cfg['nama']} AS nama", "{$cfg['jenis']} AS jenis",
         "{$cfg['harga']} AS harga", "{$cfg['stok']} AS stok", "{$cfg['gambar']} AS gambar",
+        "{$cfg['deskripsi']} AS deskripsi",
     ];
+
     if ($cfg['varian']) $kolom[] = "{$cfg['varian']} AS varian";
     $cols = implode(', ', $kolom);
 
@@ -168,10 +171,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan'
     $harga  = trim($_POST['harga'] ?? '');
     $stok   = trim($_POST['stok'] ?? '');
     $varian = trim($_POST['varian'] ?? '');
+    $deskripsi = trim($_POST['deskripsi'] ?? '');
 
     $form_data = [
         'id' => $id, 'nama' => $nama, 'jenis' => $jenis, 'harga' => $harga,
         'stok' => $stok, 'varian' => $varian, 'gambar' => $_POST['gambar_lama'] ?? '',
+        'deskripsi' => $deskripsi,
     ];
 
     if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
@@ -196,6 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan'
             $nilai  = [$nama, $jenis, (int)$harga, (int)$stok];
             if ($gambar_baru !== null) { $kolom[] = $cfg['gambar']; $nilai[] = $gambar_baru; }
             if ($cfg['varian'])        { $kolom[] = $cfg['varian']; $nilai[] = $varian !== '' ? $varian : null; }
+            $kolom[] = $cfg['deskripsi']; $nilai[] = $deskripsi !== '' ? $deskripsi : null;
 
             try {
                 if ($id > 0) {
@@ -224,20 +230,8 @@ $notice   = '';
 $items = ambil_items($cfg, $filter, $cari_by, $keyword, $db_error);
 
 if ($items === null) {
-    $notice = 'Variabel koneksi database tidak ditemukan di includes/koneksi.php, jadi yang tampil adalah data contoh.';
-    $items = [
-        ['id'=>1,'nama'=>'Salted Caramel','jenis'=>'drink','harga'=>25000,'stok'=>67,'gambar'=>'salted-caramel.png'],
-        ['id'=>2,'nama'=>'Potato Wedges','jenis'=>'snack','harga'=>18000,'stok'=>25,'gambar'=>'potato-wedges.png'],
-        ['id'=>3,'nama'=>'French Fries','jenis'=>'snack','harga'=>15000,'stok'=>28,'gambar'=>'french-fries.png'],
-        ['id'=>4,'nama'=>'Chicken Nugget','jenis'=>'snack','harga'=>26000,'stok'=>15,'gambar'=>'chicken-nugget.png'],
-        ['id'=>5,'nama'=>'Ice Chocolate','jenis'=>'drink','harga'=>12000,'stok'=>38,'gambar'=>'ice-chocolate.png'],
-    ];
-    if ($filter !== '') $items = array_filter($items, fn($i) => $i['jenis'] === $filter);
-    if ($keyword !== '') {
-        $items = array_filter($items, fn($i) => $cari_by === 'nama'
-            ? stripos($i['nama'], $keyword) !== false
-            : (string)$i[$cari_by] === $keyword);
-    }
+    $notice = 'Koneksi database tidak ditemukan di includes/koneksi.php.';
+    $items  = [];
 } elseif ($db_error) {
     $notice = 'Query gagal: ' . $db_error . ' (cek nama tabel dan kolom di bagian PENGATURAN).';
 }
@@ -282,6 +276,21 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
         .btn-batal { background: #ead9a9; color: #6b4630; }
         .btn-simpan { background: #8b6f5e; color: #fff; }
         .btn-simpan:hover { background: #6b4630; }
+
+         /* [+] textarea deskripsi */
+        .modal-body textarea { resize: vertical; min-height: 70px; }
+        .modal-body input:focus, .modal-body select:focus, .modal-body textarea:focus { outline: 2px solid #b08968; outline-offset: 0; }
+        .upload-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid #e2d6c6; border-radius: 6px; background: #fffdf9; cursor: pointer; font-weight: 400; }
+        .upload-row img { width: 34px; height: 34px; object-fit: cover; border-radius: 4px; background: #efe5d8; }
+        .upload-row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .upload-row input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .form-error { margin: 0; padding: 8px 10px; border-radius: 6px; background: #f8dcd8; color: #8a2a1f; font-size: 14px; }
+        .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 18px; }
+        .modal-foot button { border: 0; border-radius: 6px; padding: 7px 18px; font: inherit; cursor: pointer; }
+        .btn-batal { background: #ead9a9; color: #6b4630; }
+        .btn-simpan { background: #8b6f5e; color: #fff; }
+        .btn-simpan:hover { background: #6b4630; }
+
     </style>
 </head>
 <body>
@@ -381,6 +390,7 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
                                         data-stok="<?= $stok ?>"
                                         data-gambar="<?= e($it['gambar'] ?? '') ?>"
                                         data-varian="<?= e($it['varian'] ?? '') ?>"
+                                        data-deskripsi="<?= e($it['deskripsi'] ?? '') ?>"
                                         aria-label="Edit <?= e($it['nama']) ?>">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                 </button>
@@ -447,6 +457,10 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
             <?php endif; ?>
         </div>
 
+        <label>Deskripsi
+                <textarea name="deskripsi" id="f-deskripsi" placeholder="Deskripsi singkat menu (opsional)..."></textarea>
+            </label>
+
         <div class="modal-foot">
             <button type="button" class="btn-batal" id="btn-batal">Batal</button>
             <button type="submit" class="btn-simpan">Simpan</button>
@@ -471,7 +485,8 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
         varian: document.getElementById('f-varian'),
         file:   document.getElementById('f-gambar'),
         nfile:  document.getElementById('f-namafile'),
-        prev:   document.getElementById('f-preview')
+        prev:   document.getElementById('f-preview'),
+        deskripsi: document.getElementById('f-deskripsi'),
     };
 
     function isi(d) {
@@ -488,6 +503,7 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
         f.nfile.textContent = d.gambar ? d.gambar : 'Upload Gambar';
         f.prev.src = d.gambar ? folder + d.gambar : gambarDefault;
         f.prev.onerror = function () { this.onerror = null; this.src = gambarDefault; };
+        if (f.deskripsi) f.deskripsi.value = d.deskripsi || '';
     }
 
     function buka(d, pesan) {
