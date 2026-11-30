@@ -1,9 +1,9 @@
 <?php
-$page_title = "Kelola Item - Cafe Menu";
-require_once __DIR__ . '/../includes/koneksi.php';
-
-// sidebar.php membaca $_SESSION['role'], jadi session harus aktif
-if (session_status() === PHP_SESSION_NONE) session_start();
+require_once __DIR__ . '/../includes/auth.php';
+if (strtolower($_SESSION['role'] ?? '') !== 'admin') {
+    header('Location: Login.php?role=admin');
+    exit;
+}
 
 // Aktifkan jika halaman ini hanya boleh dibuka admin:
 // if (strtolower($_SESSION['role'] ?? '') !== 'admin') { header('Location: LoginForAdmin.php?role=admin'); exit; }
