@@ -9,21 +9,6 @@ require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../includes/csrf.php';
 require_once __DIR__ . '/../includes/helpers.php';
 
-// Tentukan peran yang diminta dari parameter URL (admin atau kasir)
-$role_param = strtolower(trim($_POST['role'] ?? $_GET['role'] ?? 'kasir'));
-if ($role_param !== 'admin' && $role_param !== 'kasir') {
-    $role_param = 'kasir';
-}
-if ($role_param === 'kasir') {
-    $judul_login = 'Login Kasir';
-    $placeholder_user = 'Username Kasir';
-    $btn_text = 'Masuk Kasir';
-} else {
-    $judul_login = 'Login Admin';
-    $placeholder_user = 'Username Admin';
-    $btn_text = 'Masuk Admin';
-}
-
 $error = '';
 
 // Proses saat tombol submit login ditekan
@@ -118,9 +103,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="main-subtitle">Pilih cara masuk sesuai peranmu</p>
 
         <!-- Kartu Putih Melayang Form Login -->
-        <main class="auth-card">
-            <h2 class="card-title"><?= $judul_login ?></h2>
-            <p class="card-subtitle">Masukkan akun untuk akses manajemen</p>
+                <main class="auth-card">
+            <h2 class="card-title">Login Petugas</h2>
+            <p class="card-subtitle">Masukkan akun untuk akses sistem</p>
 
             <!-- Tampilkan Pesan Error Jika Ada -->
             <?php if (!empty($error)): ?>
@@ -128,7 +113,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form action="" method="POST" class="auth-form">
-                <input type="hidden" name="role" value="<?= $role_param ?>">
                 <!-- Token CSRF Wajib -->
                 <?= csrf_field() ?>
 
@@ -140,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <path d="M5.5 21a6.5 6.5 0 0 1 13 0"></path>
                         </svg>
                     </span>
-                    <input type="text" name="username" class="form-input" placeholder="Username Admin" value="<?= isset($username) ? e($username) : '' ?>" required autocomplete="username">
+                    <input type="text" name="username" class="form-input" placeholder="Username" value="<?= isset($username) ? e($username) : '' ?>" required autocomplete="username">
                 </div>
 
                 <!-- Input Password -->
@@ -156,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Tombol Masuk -->
                 <button type="submit" class="btn-submit">
-                    <span><?= $btn_text ?></span>
+                    <span>Masuk</span>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 12h14"></path>
                         <path d="m13 6 6 6-6 6"></path>
