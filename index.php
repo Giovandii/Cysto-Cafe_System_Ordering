@@ -29,38 +29,17 @@ require_once __DIR__ . '/includes/koneksi.php';
         </header>
 
         <h1 class="main-title">Cafe Menu</h1>
-        <p class="main-subtitle">Pilih cara masuk sesuai peranmu</p>
+                <p class="main-subtitle">Masuk ke portal karyawan</p>
 
-        <!-- Navigasi Pemilihan Peran -->
+        <!-- Navigasi Masuk Petugas -->
         <main class="role-menu">
-
-            <!-- 2. Kasir -->
-            <a href="admin/Login.php?role=kasir" class="role-btn">
-                <div class="btn-icon">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-3"></path>
-                        <path d="M8 7h8"></path>
-                        <path d="M8 11h8"></path>
-                        <path d="M8 15h5"></path>
-                    </svg>
-                </div>
-                <span class="btn-text">Kasir</span>
-                <div class="btn-arrow">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12h14"></path>
-                        <path d="m13 6 6 6-6 6"></path>
-                    </svg>
-                </div>
-            </a>
-
-            <!-- 3. Admin -->
-            <a href="admin/Login.php?role=admin" class="role-btn">
+            <a href="admin/login.php" class="role-btn">
                 <div class="btn-icon">
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
                 </div>
-                <span class="btn-text">Admin</span>
+                <span class="btn-text">Petugas</span>
                 <div class="btn-arrow">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 12h14"></path>
