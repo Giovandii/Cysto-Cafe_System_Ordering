@@ -180,9 +180,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan'
         $form_error = 'Nama item wajib diisi (maksimal 100 karakter).';
     } elseif (!isset($jenis_opsi[$jenis])) {
         $form_error = 'Kategori item tidak valid.';
-    } elseif (!ctype_digit($harga) || (int)$harga < 1) {
+    } elseif (!preg_match('/^\d+$/', $harga) || (int)$harga < 1) {
         $form_error = 'Harga harus berupa angka lebih dari 0.';
-    } elseif (!ctype_digit($stok)) {
+    } elseif (!preg_match('/^\d+$/', $stok)) {
         $form_error = 'Stok harus berupa angka 0 atau lebih.';
     } elseif ($varian !== '' && !in_array($varian, $varian_opsi, true)) {
         $form_error = 'Varian tidak valid.';
