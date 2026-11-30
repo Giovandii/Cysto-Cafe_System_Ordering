@@ -25,7 +25,7 @@ $cfg = [
     // Untuk mengaktifkan: ALTER TABLE menu ADD COLUMN varian VARCHAR(50);
     'varian' => 'varian',
     // Folder gambar (relatif terhadap file ini)
-    'folder_gambar' => __DIR__ . '/../assets/images/menu/',
+    'folder_gambar' => '/../assets/images/menu/',
 ];
 
 $jenis_opsi  = ['food' => 'Makanan', 'drink' => 'Minuman', 'snack' => 'Snack'];
