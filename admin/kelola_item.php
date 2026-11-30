@@ -261,23 +261,10 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
         .modal-head { background: #6b4630; color: #fff; padding: 14px 18px; font-weight: 600; }
         .modal-body { padding: 16px 18px 6px; display: grid; gap: 12px; max-height: 70vh; overflow-y: auto; }
         .modal-body label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
-        .modal-body input[type=text], .modal-body input[type=number], .modal-body select {
+        .modal-body input[type=text], .modal-body input[type=number], .modal-body select, .modal-body textarea {
             width: 100%; padding: 8px 10px; border: 1px solid #e2d6c6; border-radius: 6px;
-            background: #fffdf9; color: #5a3d2b; font: inherit; font-weight: 400;
+            background: #fffdf9; color: #5a3d2b; font: inherit; font-weight: 400; box-sizing: border-box;
         }
-        .modal-body input:focus, .modal-body select:focus { outline: 2px solid #b08968; outline-offset: 0; }
-        .upload-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid #e2d6c6; border-radius: 6px; background: #fffdf9; cursor: pointer; font-weight: 400; }
-        .upload-row img { width: 34px; height: 34px; object-fit: cover; border-radius: 4px; background: #efe5d8; }
-        .upload-row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .upload-row input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
-        .form-error { margin: 0; padding: 8px 10px; border-radius: 6px; background: #f8dcd8; color: #8a2a1f; font-size: 14px; }
-        .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 18px; }
-        .modal-foot button { border: 0; border-radius: 6px; padding: 7px 18px; font: inherit; cursor: pointer; }
-        .btn-batal { background: #ead9a9; color: #6b4630; }
-        .btn-simpan { background: #8b6f5e; color: #fff; }
-        .btn-simpan:hover { background: #6b4630; }
-
-         /* [+] textarea deskripsi */
         .modal-body textarea { resize: vertical; min-height: 70px; }
         .modal-body input:focus, .modal-body select:focus, .modal-body textarea:focus { outline: 2px solid #b08968; outline-offset: 0; }
         .upload-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid #e2d6c6; border-radius: 6px; background: #fffdf9; cursor: pointer; font-weight: 400; }
@@ -290,7 +277,6 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
         .btn-batal { background: #ead9a9; color: #6b4630; }
         .btn-simpan { background: #8b6f5e; color: #fff; }
         .btn-simpan:hover { background: #6b4630; }
-
     </style>
 </head>
 <body>
@@ -455,11 +441,11 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
                 </select>
             </label>
             <?php endif; ?>
-        </div>
 
-        <label>Deskripsi
+            <label>Deskripsi
                 <textarea name="deskripsi" id="f-deskripsi" placeholder="Deskripsi singkat menu (opsional)..."></textarea>
             </label>
+        </div>
 
         <div class="modal-foot">
             <button type="button" class="btn-batal" id="btn-batal">Batal</button>
