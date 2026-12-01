@@ -1,13 +1,16 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-// Proteksi Login
-if (!isset($_SESSION['user_id'])) {
-    // permintaan popup (fetch) cukup diberi kode 401, bukan redirect
-    if (($_GET['fragment'] ?? '') === '1') { http_response_code(401); exit; }
-    header('Location: Login.php');
+// Permintaan popup (fetch) yang belum login cukup diberi kode 401, bukan redirect
+if (($_GET['fragment'] ?? '') === '1' && !isset($_SESSION['user_id'])) {
+    http_response_code(401);
     exit;
 }
+
+// Proteksi Login & Anti-Cache
+require_once __DIR__ . '/../includes/auth.php';
 
 $active_menu = 'UrusPesanan';
 
@@ -34,14 +37,36 @@ $search_query = $_GET['q'] ?? '';
 $search_by = $_GET['by'] ?? 'id';
 $filter_waktu = $_GET['waktu'] ?? 'hari ini';
 
-// 3. Query Mengambil Daftar Pesanan Aktif + Metode Pembayaran (jika ada)
+$per_page = 10;
+$page = max(1, (int)($_GET['page'] ?? 1));
+
+// Hitung total baris untuk pagination
+$total_rows = (int)$pdo->query("SELECT COUNT(*) FROM pesanan")->fetchColumn();
+$total_pages = max(1, (int)ceil($total_rows / $per_page));
+$page = min($page, $total_pages);
+$offset = ($page - 1) * $per_page;
+$baris_awal = ($total_rows === 0) ? 0 : $offset + 1;
+$baris_akhir = min($offset + $per_page, $total_rows);
+
+// Daftar nomor halaman dengan windowing: 1 ... 4 5 [6] 7 8 ... 20
+$daftar_halaman = [];
+for ($i = 1; $i <= $total_pages; $i++) {
+    if ($i === 1 || $i === $total_pages || abs($i - $page) <= 1) {
+        $daftar_halaman[] = $i;
+    } elseif (end($daftar_halaman) !== '...') {
+        $daftar_halaman[] = '...';
+    }
+}
+
+// 3. Query Mengambil Daftar Pesanan Aktif + Metode Pembayaran (jika ada) + Pagination
 $sql = "
     SELECT p.id_pesanan, p.waktu_pesan, p.id_meja, p.total, p.status,
            COALESCE(t.metode, '-') AS metode, t.id_transaksi
     FROM pesanan p
     LEFT JOIN transaksi t ON p.id_pesanan = t.id_pesanan
     ORDER BY p.waktu_pesan DESC
-";
+    LIMIT " . (int)$per_page . " OFFSET " . (int)$offset;
+
 $stmt = $pdo->query($sql);
 $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -134,7 +159,7 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                                         <td><span class="badge <?= $badge_class ?>"><?= $status_label ?></span></td>
                                         <td class="action-btns">
                                             <!-- Detail membuka popup (isi dimuat oleh popup_detail.js) -->
-                                            <a href="?order_id=<?= urlencode($o['id_pesanan']) ?>"
+                                            <a href="?order_id=<?= urlencode($o['id_pesanan']) ?>&page=<?= $page ?>"
                                                data-detail="<?= e($o['id_pesanan']) ?>"
                                                class="btn-action btn-detail" style="text-decoration:none;">Detail</a>
                                         </td>
@@ -144,6 +169,38 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                         </tbody>
                     </table>
                 </div>
+
+                <!-- PAGINATION -->
+                <?php if ($total_rows > 0): ?>
+                    <div class="pagination-bar">
+                        <span class="pagination-info">
+                            Menampilkan <?= $baris_awal ?>&ndash;<?= $baris_akhir ?> dari <?= $total_rows ?> pesanan
+                        </span>
+                        <nav class="pagination">
+                            <?php if ($page > 1): ?>
+                                <a class="page-btn" href="?page=<?= $page - 1 ?>">&lsaquo; Sebelumnya</a>
+                            <?php else: ?>
+                                <span class="page-btn is-disabled">&lsaquo; Sebelumnya</span>
+                            <?php endif; ?>
+
+                            <?php foreach ($daftar_halaman as $h): ?>
+                                <?php if ($h === '...'): ?>
+                                    <span class="page-dots">&hellip;</span>
+                                <?php elseif ($h === $page): ?>
+                                    <span class="page-btn active"><?= $h ?></span>
+                                <?php else: ?>
+                                    <a class="page-btn" href="?page=<?= $h ?>"><?= $h ?></a>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+
+                            <?php if ($page < $total_pages): ?>
+                                <a class="page-btn" href="?page=<?= $page + 1 ?>">Berikutnya &rsaquo;</a>
+                            <?php else: ?>
+                                <span class="page-btn is-disabled">Berikutnya &rsaquo;</span>
+                            <?php endif; ?>
+                        </nav>
+                    </div>
+                <?php endif; ?>
 
             </div>
         </main>
