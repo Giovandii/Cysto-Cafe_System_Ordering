@@ -797,6 +797,7 @@ try {
 
         const kat = (kategori || '').toLowerCase();
         const isMinuman = (kat === 'drink' || kat === 'minuman');
+        const isMakanan = (kat === 'food' || kat === 'makanan');
 
         if (isMinuman) {
             container.innerHTML = `
@@ -813,7 +814,7 @@ try {
                     <span>Other (Catatan Manual)</span>
                 </label>
             `;
-        } else {
+        } else if(isMakanan){
             container.innerHTML = `
                 <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
                     <input type="checkbox" name="opt_catatan" value="Pedas" onchange="handleCheckboxChange(this)">
@@ -823,6 +824,15 @@ try {
                     <input type="checkbox" name="opt_catatan" value="Tidak Pedas" onchange="handleCheckboxChange(this)">
                     <span>Tidak Pedas</span>
                 </label>
+                <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
+                    <input type="checkbox" name="opt_catatan" value="other" onchange="toggleOtherNote(this)">
+                    <span>Other (Catatan Manual)</span>
+                </label>
+            `;
+        }
+
+        else {
+            container.innerHTML = `
                 <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
                     <input type="checkbox" name="opt_catatan" value="other" onchange="toggleOtherNote(this)">
                     <span>Other (Catatan Manual)</span>
