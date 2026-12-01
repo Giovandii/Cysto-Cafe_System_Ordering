@@ -1,0 +1,132 @@
+/* Popup detail pesanan (Urus Pesanan & Riwayat Pesanan) */
+
+dialog.pop-detail {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    width: min(860px, 94vw);
+    max-height: 90vh;
+    overflow: auto;
+    background: #E9E5E0;
+    color: #4A3426;
+    font-family: var(--font-main, inherit);
+    box-shadow: 0 14px 44px rgba(40, 25, 15, .4);
+}
+dialog.pop-detail::backdrop { background: rgba(40, 25, 15, .5); }
+
+.pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--brown-primary, #5A3D2D);
+    color: #fff;
+    padding: 14px 22px;
+    font-weight: 700;
+    font-size: 16px;
+}
+.pop-x { background: none; border: 0; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.pop-print-only { display: none; }
+
+.pop-body { display: flex; gap: 24px; padding: 18px 22px; }
+.pop-left { flex: 1.5; min-width: 0; }
+.pop-right { flex: 1; min-width: 0; border-left: 1px solid #3B2A20; padding-left: 22px; }
+
+.pop-judul { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #3B2A20; }
+.pop-right .pop-judul:not(:first-child) { margin-top: 14px; }
+
+/* tabel item */
+.pop-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.pop-table th {
+    background: var(--brown-primary, #5A3D2D);
+    color: #fff;
+    padding: 9px 10px;
+    text-align: left;
+    font-weight: 600;
+}
+.pop-table th:first-child { border-top-left-radius: 10px; }
+.pop-table th:last-child  { border-top-right-radius: 10px; }
+.pop-table td { padding: 12px 10px; background: #EDE3DA; border-bottom: 1px solid #3B2A20; }
+.pop-table tr:last-child td { border-bottom: 0; }
+.pop-kosong { text-align: center; }
+
+.pop-total {
+    margin-top: 0;
+    padding: 14px 12px;
+    background: #F7E3CC;
+    border-radius: 0 0 10px 10px;
+    font-weight: 700;
+    font-size: 15px;
+}
+.pop-total-rinci { font-size: 12px; font-weight: 400; color: #6B5444; margin-bottom: 3px; }
+
+/* informasi */
+.pop-info { display: grid; grid-template-columns: auto 1fr; gap: 3px 6px; margin: 0; font-size: 13px; }
+.pop-info dt { font-weight: 400; }
+.pop-info dd { margin: 0; }
+.pop-right .pop-info + .pop-judul { padding-top: 12px; border-top: 1px solid #B9AEA3; }
+
+/* metode pembayaran */
+.pop-pay { display: flex; gap: 10px; }
+.pop-pay .pill {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    border: 1.5px solid #C9A98B;
+    border-radius: 12px;
+    background: #FBEBD6;
+    font-weight: 700;
+    opacity: .55;
+}
+.pop-pay .pill.aktif { opacity: 1; border: 2.5px solid #5A3D2D; }
+
+.pop-catatan, .pop-select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #C9A98B;
+    border-radius: 10px;
+    background: #F9E3CB;
+    color: #4A3426;
+    font: inherit;
+    font-size: 13px;
+    resize: none;
+}
+
+.pop-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 0 22px 20px; }
+.pop-btn { border: 0; border-radius: 8px; padding: 9px 22px; font: inherit; font-weight: 600; cursor: pointer; }
+.pop-btn-batal  { background: #E8D5A8; color: #5A3D2D; }
+.pop-btn-simpan { background: var(--brown-primary, #5A3D2D); color: #fff; }
+.pop-btn-simpan:hover { background: var(--brown-hover, #4B3224); }
+
+.pop-loading, .pop-error { padding: 28px; text-align: center; }
+.pop-error { color: #8A2A1F; }
+.pop-flash { padding: 10px 14px; margin-bottom: 14px; border-radius: 8px; background: #E6F2E6; color: #2D5A2D; font-size: 14px; }
+
+@media (max-width: 700px) {
+    .pop-body { flex-direction: column; }
+    .pop-right { border-left: 0; padding-left: 0; }
+}
+
+/* Cetak: hanya isi popup yang dicetak */
+@media print {
+    body * { visibility: hidden; }
+    dialog.pop-detail, dialog.pop-detail * { visibility: visible; }
+    dialog.pop-detail {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+        border-radius: 0;
+        box-shadow: none;
+        background: #fff;
+    }
+    .no-print { display: none !important; }
+    .pop-print-only { display: block; text-align: center; font-weight: 700; font-size: 18px; padding: 10px 0 0; }
+    .pop-head, .pop-table th, .pop-table td, .pop-total, .pop-pay .pill {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
