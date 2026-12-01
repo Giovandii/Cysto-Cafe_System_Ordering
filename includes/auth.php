@@ -10,6 +10,6 @@ header("Pragma: no-cache");
 header("Expires: Sat, 26 Jul 1997 05:00:00 GMT");
 
 if (!isset($_SESSION['user_id'])) {
-    header('Location: ../admin/Login.php');
+    header('Location: ../admin/login.php');
     exit;
 }
