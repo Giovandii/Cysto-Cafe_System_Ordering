@@ -167,14 +167,6 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                                             <a href="?order_id=<?= urlencode($o['id_pesanan']) ?>&page=<?= $page ?>"
                                                data-detail="<?= e($o['id_pesanan']) ?>"
                                                class="btn-action btn-detail" style="text-decoration:none;">Detail</a>
-                                            <?php if ($is_dapur): ?>
-                                                <form method="POST" action="" style="display:inline; margin:0;">
-                                                    <input type="hidden" name="action" value="update_order">
-                                                    <input type="hidden" name="id_pesanan" value="<?= e($o['id_pesanan']) ?>">
-                                                    <input type="hidden" name="status" value="selesai">
-                                                    <button type="submit" class="btn-action" style="background:#2E7D32; color:#fff;">Selesai</button>
-                                                </form>
-                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

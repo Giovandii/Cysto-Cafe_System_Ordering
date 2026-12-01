@@ -130,3 +130,73 @@ dialog.pop-detail::backdrop { background: rgba(40, 25, 15, .5); }
         print-color-adjust: exact;
     }
 }
+
+.pop-table tr.pop-subrow td {
+    padding: 6px 10px;
+    background: #EFE0CA;
+    font-size: 12px;
+    color: #5A3D2D;
+}
+
+/* input uang diterima & kembalian */
+.pop-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid #5A3D2D;
+    border-radius: 10px;
+    background: #F9E3CB;
+    color: #3B2A20;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    box-sizing: border-box;
+}
+.pop-input:focus { outline: 2px solid #8B6F5E; outline-offset: 0; }
+.pop-input.is-locked {
+    background: #EFE3D4;
+    border-color: #B9AEA3;
+    color: #5A3D2D;
+    cursor: default;
+}
+
+/* template nominal cepat */
+.pop-nominals {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+}
+.pop-nominal-btn {
+    padding: 6px 4px;
+    border: 1.5px solid #C9A98B;
+    border-radius: 8px;
+    background: #FBEBD6;
+    color: #4A3426;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+}
+.pop-nominal-btn:hover { background: #F0D6B8; border-color: #5A3D2D; }
+.pop-nominal-btn.aktif { background: #5A3D2D; color: #fff; border-color: #5A3D2D; }
+
+.pop-kurang { margin: 5px 0 0; font-size: 12px; font-weight: 600; color: #9B1C1C; }
+
+/* tombol pilihan status */
+.pop-status-group { display: flex; gap: 10px; }
+.pop-status-pill {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    border: 1.5px solid #C9A98B;
+    border-radius: 12px;
+    background: #FBEBD6;
+    color: #4A3426;
+    font: inherit;
+    font-weight: 700;
+    opacity: .65;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+.pop-status-pill.aktif { opacity: 1; border: 2.5px solid #5A3D2D; background: #F7E3CC; }

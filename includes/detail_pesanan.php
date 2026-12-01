@@ -1,179 +1,210 @@
 <?php
 /**
- * includes/detail_pesanan.php
- * Dipakai UrusPesanan.php dan RiwayatPesanan.php untuk mengisi popup detail pesanan.
- * Membutuhkan fungsi e() dari includes/helpers.php.
+ * Mengambil data lengkap pesanan beserta item menu dan transaksi.
  */
-
-/** Ambil satu pesanan beserta item-itemnya. Mengembalikan null bila tidak ditemukan. */
-function ambil_detail_pesanan(PDO $pdo, string $id): ?array
+function ambil_detail_pesanan(PDO $pdo, string $id_pesanan): ?array
 {
-    if ($id === '') return null;
+    if ($id_pesanan === '') return null;
 
     $st = $pdo->prepare("
-        SELECT p.*,
-               t.metode          AS metode_trx,
-               t.total_bayar     AS total_transaksi,
-               t.waktu_transaksi AS waktu_transaksi,
-               t.kasir_username  AS kasir_username
+        SELECT p.id_pesanan, p.waktu_pesan, p.id_meja, p.total, p.status,
+               COALESCE(t.metode, 'tunai') AS metode,
+               t.terbayar, t.kembali, t.waktu_transaksi, t.kasir_username
         FROM pesanan p
         LEFT JOIN transaksi t ON p.id_pesanan = t.id_pesanan
         WHERE p.id_pesanan = :id
+        LIMIT 1
     ");
-    $st->execute([':id' => $id]);
+    $st->execute([':id' => $id_pesanan]);
     $order = $st->fetch(PDO::FETCH_ASSOC);
     if (!$order) return null;
 
-    $st = $pdo->prepare("
+    $stItems = $pdo->prepare("
         SELECT d.id_detail, d.jumlah, d.harga_satuan, d.subtotal, d.catatan, m.nama AS nama_menu
         FROM detail_pesanan d
         JOIN menu m ON d.id_menu = m.id_menu
         WHERE d.id_pesanan = :id
         ORDER BY d.id_detail ASC
     ");
-    $st->execute([':id' => $id]);
+    $stItems->execute([':id' => $id_pesanan]);
+    $items = $stItems->fetchAll(PDO::FETCH_ASSOC);
 
-    return ['order' => $order, 'items' => $st->fetchAll(PDO::FETCH_ASSOC)];
+    return [
+        'order' => $order,
+        'items' => $items,
+    ];
 }
 
 /**
- * Cetak isi popup.
- * $mode 'urus'    : ada form ubah status + tombol Batal / Simpan Perubahan
- * $mode 'riwayat' : hanya baca + tombol Tutup / Cetak
+ * Merender isi HTML popup detail pesanan untuk UrusPesanan ('urus') atau RiwayatPesanan ('riwayat').
  */
-function render_detail_pesanan(array $d, string $mode = 'riwayat'): void
+function render_detail_pesanan(array $detail, string $mode = 'urus'): void
 {
-    $o     = $d['order'];
-    $items = $d['items'];
-    $urus  = ($mode === 'urus');
-    $rp    = fn($n) => 'Rp' . number_format((float)$n, 0, ',', '.');
+    $o      = $detail['order'];
+    $items  = $detail['items'];
+    $role   = strtolower($_SESSION['role'] ?? 'kasir');
+    $isDapur = ($role === 'dapur');
+    $isRiwayat = ($mode === 'riwayat');
 
-    // Metode pembayaran
-    $metode_raw = trim((string)($o['metode_trx'] ?? ''));
-    if ($metode_raw === '') $metode_raw = $urus ? 'Cash' : '-';
-    $metode = strtoupper($metode_raw);
+    $total     = (float)$o['total'];
+    $metodeRaw = strtolower((string)($o['metode'] ?? 'tunai'));
+    $isQris    = ($metodeRaw === 'qris');
+    $statusNow = strtolower((string)$o['status']);
 
-    // Total: pakai total transaksi bila sudah ada, kalau belum hitung kode unik QRIS (nomor meja)
-    $subtotal = (float)$o['total'];
-    $no_meja  = (int)$o['id_meja'];
-    if (!empty($o['total_transaksi'])) {
-        $total_final = (float)$o['total_transaksi'];
-        $kode_unik   = max(0, $total_final - $subtotal);
+    // Uang diterima & kembalian awal
+    if ($isQris) {
+        $uangDiterima = $total;
+        $kembalian    = 0;
     } else {
-        $kode_unik   = ($metode === 'QRIS') ? $no_meja : 0;
-        $total_final = $subtotal + $kode_unik;
+        $uangDiterima = isset($o['terbayar']) && $o['terbayar'] !== null ? (float)$o['terbayar'] : 0;
+        $kembalian    = isset($o['kembali']) && $o['kembali'] !== null
+            ? (float)$o['kembali']
+            : ($uangDiterima > 0 ? max(0, $uangDiterima - $total) : 0);
     }
 
-    // Status
-    $status = strtolower((string)$o['status']);
-    $label_status = ['selesai' => 'Selesai', 'diproses' => 'Diproses', 'batal' => 'Batal'][$status] ?? 'Menunggu Pembayaran';
+    // Dapur atau QRIS atau Riwayat tidak bisa mengubah nominal uang diterima
+    $lockUang = ($isRiwayat || $isDapur || $isQris);
 
-    // Catatan: gabungan catatan tiap item
-    $catatan = [];
-    foreach ($items as $it) {
-        if (!empty($it['catatan'])) $catatan[] = $it['nama_menu'] . ': ' . $it['catatan'];
-    }
-
-    $buka  = $urus ? '<form method="post" action="UrusPesanan.php" class="pop-form">' : '<div class="pop-form">';
-    $tutup = $urus ? '</form>' : '</div>';
+    $fmt = fn($n) => 'Rp' . number_format((float)$n, 0, ',', '.');
+    $fmtAngka = fn($n) => $n > 0 ? number_format((float)$n, 0, ',', '.') : '';
     ?>
-    <?= $buka ?>
-        <div class="pop-head">
-            <span>Detail Pesanan : <?= e($o['id_pesanan']) ?></span>
-            <button type="button" class="pop-x no-print" data-tutup aria-label="Tutup">&times;</button>
-        </div>
+    <div class="pop-print-only">Struk Pesanan - Cafe Menu</div>
 
-        <p class="pop-print-only">Cafe Menu</p>
+    <div class="pop-head">
+        <span><?= $isRiwayat ? 'Rincian Riwayat Order' : 'Detail/Edit Order' ?>: ID <?= e($o['id_pesanan']) ?> (Meja <?= e($o['id_meja']) ?>)</span>
+        <button type="button" class="pop-x no-print" data-tutup aria-label="Tutup">&times;</button>
+    </div>
+
+    <form method="POST" action="" id="pop-order-form">
+        <input type="hidden" name="action" value="update_order">
+        <input type="hidden" name="id_pesanan" value="<?= e($o['id_pesanan']) ?>">
+        <input type="hidden" name="metode" value="<?= e($o['metode']) ?>">
 
         <div class="pop-body">
-            <!-- Kiri: daftar item -->
+            <!-- KIRI: TABEL ITEM + TOTAL -->
             <div class="pop-left">
-                <h4 class="pop-judul">Daftar Item</h4>
                 <table class="pop-table">
                     <thead>
-                        <tr><th>No.</th><th>Nama Item</th><th>Jumlah</th><th>Harga</th><th>Subtotal</th></tr>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nama Item</th>
+                            <th>Jumlah</th>
+                            <th>Harga</th>
+                            <th>Subtotal</th>
+                        </tr>
                     </thead>
                     <tbody>
-                    <?php if (!$items): ?>
-                        <tr><td colspan="5" class="pop-kosong">Tidak ada item pesanan.</td></tr>
-                    <?php else: $no = 1; foreach ($items as $it): ?>
-                        <tr>
-                            <td><?= $no++ ?></td>
-                            <td><?= e($it['nama_menu']) ?></td>
-                            <td><?= (int)$it['jumlah'] ?></td>
-                            <td><?= $rp($it['harga_satuan']) ?></td>
-                            <td><?= $rp($it['subtotal']) ?></td>
-                        </tr>
-                    <?php endforeach; endif; ?>
+                        <?php if (empty($items)): ?>
+                            <tr><td colspan="5" class="pop-kosong">Tidak ada rincian item.</td></tr>
+                        <?php else: $no = 1; foreach ($items as $it): ?>
+                            <tr>
+                                <td><?= $no++ ?></td>
+                                <td><strong><?= e($it['nama_menu']) ?></strong></td>
+                                <td><?= (int)$it['jumlah'] ?></td>
+                                <td><?= $fmt($it['harga_satuan']) ?></td>
+                                <td><?= $fmt($it['subtotal']) ?></td>
+                            </tr>
+                            <?php if (!empty(trim((string)($it['catatan'] ?? '')))): ?>
+                                <tr class="pop-subrow">
+                                    <td colspan="5">Catatan : <?= e($it['catatan']) ?></td>
+                                </tr>
+                            <?php endif; ?>
+                        <?php endforeach; endif; ?>
                     </tbody>
                 </table>
 
                 <div class="pop-total">
-                    <?php if ($kode_unik > 0): ?>
-                        <div class="pop-total-rinci">Subtotal Menu : <?= $rp($subtotal) ?></div>
-                        <div class="pop-total-rinci">Kode Unik Meja <?= $no_meja ?> : + <?= $rp($kode_unik) ?></div>
-                    <?php endif; ?>
-                    <div>Total Bayar : <?= $rp($total_final) ?></div>
+                    Total Bayar : <?= $fmt($total) ?>
                 </div>
             </div>
 
-            <!-- Kanan: informasi, metode, catatan -->
+            <!-- KANAN: TIPE PEMBAYARAN, UANG DITERIMA, KEMBALIAN, STATUS -->
             <div class="pop-right">
-                <h4 class="pop-judul">Informasi Pesanan</h4>
-                <dl class="pop-info">
-                    <dt>ID Pesanan</dt><dd>: <?= e($o['id_pesanan']) ?></dd>
-                    <dt>Waktu Pesanan</dt><dd>: <?= e(date('d-m-Y, H:i:s', strtotime($o['waktu_pesan']))) ?></dd>
-                    <dt>Meja</dt><dd>: Meja <?= $no_meja ?></dd>
-                    <?php if (!empty($o['nama_pemesan'])): ?>
-                        <dt>Nama Pemesan</dt><dd>: <?= e($o['nama_pemesan']) ?></dd>
-                    <?php endif; ?>
-                    <?php if (!$urus): ?>
-                        <dt>Status</dt><dd>: <?= e($label_status) ?></dd>
-                        <?php if (!empty($o['waktu_transaksi'])): ?>
-                            <dt>Dibayar</dt><dd>: <?= e(date('d-m-Y, H:i:s', strtotime($o['waktu_transaksi']))) ?></dd>
-                        <?php endif; ?>
-                        <?php if (!empty($o['kasir_username'])): ?>
-                            <dt>Kasir</dt><dd>: <?= e($o['kasir_username']) ?></dd>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                </dl>
-
-                <h4 class="pop-judul">Metode Pembayaran</h4>
+                <p class="pop-judul">Tipe Pembayaran</p>
                 <div class="pop-pay">
-                    <span class="pill<?= $metode === 'CASH' ? ' aktif' : '' ?>">Cash</span>
-                    <span class="pill<?= $metode === 'QRIS' ? ' aktif' : '' ?>">QRIS</span>
+                    <span class="pill <?= !$isQris ? 'aktif' : '' ?>">Cash</span>
+                    <span class="pill <?= $isQris ? 'aktif' : '' ?>">QRIS</span>
                 </div>
 
-                <h4 class="pop-judul">Catatan Pesanan</h4>
-                <textarea class="pop-catatan" readonly rows="3"><?= e(implode("\n", $catatan)) ?></textarea>
+                <p class="pop-judul">Uang Diterima</p>
+                <input type="text"
+                       name="terbayar"
+                       id="pop-uang-diterima"
+                       class="pop-input <?= $lockUang ? 'is-locked' : '' ?>"
+                       data-total="<?= (int)$total ?>"
+                       data-qris="<?= $isQris ? '1' : '0' ?>"
+                       inputmode="numeric"
+                       placeholder="<?= $isQris ? $fmt($total) : 'Masukkan nominal...' ?>"
+                       value="<?= $isQris ? $fmt($total) : $fmtAngka($uangDiterima) ?>"
+                       <?= $lockUang ? 'readonly' : '' ?>>
 
-                <?php if ($urus): ?>
-                    <input type="hidden" name="action" value="update_order">
-                    <input type="hidden" name="id_pesanan" value="<?= e($o['id_pesanan']) ?>">
-                    <input type="hidden" name="metode" value="<?= e($metode_raw) ?>">
+                <?php if (!$lockUang): ?>
+                    <div class="pop-nominals no-print">
+                        <?php foreach ([10000, 20000, 50000, 100000] as $nom): ?>
+                            <button type="button" class="pop-nominal-btn" data-nominal="<?= $nom ?>">
+                                <?= number_format($nom, 0, ',', '.') ?>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
 
-                    <h4 class="pop-judul no-print">Status Pesanan</h4>
-                    <select name="status" class="pop-select no-print">
-                        <option value="menunggu_pembayaran" <?= $status === 'menunggu_pembayaran' ? 'selected' : '' ?>>Menunggu Pembayaran</option>
-                        <option value="diproses" <?= $status === 'diproses' ? 'selected' : '' ?>>Diproses (Sedang Dimasak)</option>
-                        <option value="selesai" <?= $status === 'selesai' ? 'selected' : '' ?>>Selesai (Sudah Lunas)</option>
-                        <?php if ($status === 'batal'): ?>
-                            <option value="batal" selected>Batal</option>
+                <p class="pop-judul">Kembalian</p>
+                <input type="text"
+                       id="pop-kembalian"
+                       class="pop-input is-locked"
+                       value="<?= $isQris ? 'Rp0' : ($uangDiterima > 0 ? $fmt($kembalian) : 'Rp0') ?>"
+                       readonly>
+                <p class="pop-kurang" id="pop-kurang-info" hidden></p>
+
+                <?php if (!$isRiwayat): ?>
+                    <?php
+                    if ($isDapur) {
+                        $opsiStatus = [
+                            'diproses' => 'Proses',
+                            'selesai'  => 'Selesai',
+                        ];
+                        $statusDefault = ($statusNow === 'selesai') ? 'selesai' : 'diproses';
+                    } else {
+                        $opsiStatus = [
+                            'diproses'            => 'Proses',
+                            'menunggu_pembayaran' => 'Menunggu',
+                        ];
+                        $statusDefault = ($statusNow === 'diproses') ? 'diproses' : 'menunggu_pembayaran';
+                    }
+                    ?>
+                    <p class="pop-judul">Status</p>
+                    <input type="hidden" name="status" id="pop-status-val" value="<?= e($statusDefault) ?>">
+                    <div class="pop-status-group no-print">
+                        <?php foreach ($opsiStatus as $val => $lbl): ?>
+                            <button type="button"
+                                    class="pop-status-pill <?= $statusDefault === $val ? 'aktif' : '' ?>"
+                                    data-status-val="<?= e($val) ?>">
+                                <?= e($lbl) ?>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <p class="pop-judul">Info Transaksi</p>
+                    <dl class="pop-info">
+                        <dt>Status:</dt><dd><strong><?= ucfirst(str_replace('_', ' ', e($o['status']))) ?></strong></dd>
+                        <dt>Waktu:</dt><dd><?= date('d-m-Y, H:i:s', strtotime($o['waktu_pesan'])) ?></dd>
+                        <?php if (!empty($o['kasir_username'])): ?>
+                            <dt>Petugas:</dt><dd><?= e($o['kasir_username']) ?></dd>
                         <?php endif; ?>
-                    </select>
+                    </dl>
                 <?php endif; ?>
             </div>
         </div>
 
         <div class="pop-foot no-print">
-            <?php if ($urus): ?>
+            <?php if (!$isRiwayat): ?>
                 <button type="button" class="pop-btn pop-btn-batal" data-tutup>Batal</button>
-                <button type="submit" class="pop-btn pop-btn-simpan">Simpan Perubahan</button>
+                <button type="submit" class="pop-btn pop-btn-simpan">Simpan</button>
             <?php else: ?>
                 <button type="button" class="pop-btn pop-btn-batal" data-tutup>Tutup</button>
                 <button type="button" class="pop-btn pop-btn-simpan" data-cetak-popup>Cetak</button>
             <?php endif; ?>
         </div>
-    <?= $tutup ?>
+    </form>
     <?php
 }
