@@ -38,6 +38,8 @@ if ($filter_status === 'terlayani') {
     $sql_where .= " AND LOWER(p.status) = 'selesai'";
 } elseif ($filter_status === 'batal') {
     $sql_where .= " AND LOWER(p.status) = 'batal'";
+} else {
+    $sql_where .= " AND LOWER(p.status) IN ('selesai', 'batal')";
 }
 
 // Hitung total baris untuk pagination

@@ -12,7 +12,8 @@ if (($_GET['fragment'] ?? '') === '1' && !isset($_SESSION['user_id'])) {
 // Proteksi Login & Anti-Cache
 require_once __DIR__ . '/../includes/auth.php';
 
-$active_menu = 'UrusPesanan';
+$active_menu = 'urus_pesanan';
+$is_dapur = (strtolower($_SESSION['role'] ?? '') === 'dapur');
 
 // 1. Hubungkan ke database & helper
 require_once __DIR__ . '/../includes/koneksi.php';
@@ -37,11 +38,14 @@ $search_query = $_GET['q'] ?? '';
 $search_by = $_GET['by'] ?? 'id';
 $filter_waktu = $_GET['waktu'] ?? 'hari ini';
 
+$where_sql = $is_dapur ? "WHERE LOWER(p.status) = 'diproses'" : "WHERE LOWER(p.status) IN ('menunggu_pembayaran', 'menunggu', 'diproses')";
+$order_dir = $is_dapur ? "ASC" : "DESC";
+
 $per_page = 10;
 $page = max(1, (int)($_GET['page'] ?? 1));
 
 // Hitung total baris untuk pagination
-$total_rows = (int)$pdo->query("SELECT COUNT(*) FROM pesanan")->fetchColumn();
+$total_rows = (int)$pdo->query("SELECT COUNT(*) FROM pesanan p {$where_sql}")->fetchColumn();
 $total_pages = max(1, (int)ceil($total_rows / $per_page));
 $page = min($page, $total_pages);
 $offset = ($page - 1) * $per_page;
@@ -64,7 +68,8 @@ $sql = "
            COALESCE(t.metode, '-') AS metode, t.id_transaksi
     FROM pesanan p
     LEFT JOIN transaksi t ON p.id_pesanan = t.id_pesanan
-    ORDER BY p.waktu_pesan DESC
+    {$where_sql}
+    ORDER BY p.waktu_pesan {$order_dir}
     LIMIT " . (int)$per_page . " OFFSET " . (int)$offset;
 
 $stmt = $pdo->query($sql);
@@ -96,8 +101,8 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
         <!-- Konten Utama -->
         <main class="dashboard-content">
             <div class="content-header">
-                <h1 class="page-title">Urus Pesanan</h1>
-                <p class="page-subtitle">Kelola pesanan pelanggan dengan mudah</p>
+                <h1 class="page-title"><?= $is_dapur ? 'Pesanan Dapur' : 'Urus Pesanan' ?></h1>
+                <p class="page-subtitle"><?= $is_dapur ? 'Daftar pesanan yang sedang diproses untuk segera disiapkan' : 'Kelola pesanan pelanggan dengan mudah' ?></p>
             </div>
 
             <div class="order-main-panel">
@@ -162,6 +167,14 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                                             <a href="?order_id=<?= urlencode($o['id_pesanan']) ?>&page=<?= $page ?>"
                                                data-detail="<?= e($o['id_pesanan']) ?>"
                                                class="btn-action btn-detail" style="text-decoration:none;">Detail</a>
+                                            <?php if ($is_dapur): ?>
+                                                <form method="POST" action="" style="display:inline; margin:0;">
+                                                    <input type="hidden" name="action" value="update_order">
+                                                    <input type="hidden" name="id_pesanan" value="<?= e($o['id_pesanan']) ?>">
+                                                    <input type="hidden" name="status" value="selesai">
+                                                    <button type="submit" class="btn-action" style="background:#2E7D32; color:#fff;">Selesai</button>
+                                                </form>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

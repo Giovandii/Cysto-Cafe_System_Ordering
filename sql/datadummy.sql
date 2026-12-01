@@ -7,7 +7,8 @@
 INSERT INTO pengguna (username, password, role) VALUES
 ('admin', 'admin123', 'admin'),
 ('kasir1', 'kasir123', 'kasir'),
-('dina', 'kasir123', 'kasir')
+('dina', 'kasir123', 'kasir'),
+('dapur1', 'dapur123', 'dapur')
 ON CONFLICT (username) DO NOTHING;
 
 

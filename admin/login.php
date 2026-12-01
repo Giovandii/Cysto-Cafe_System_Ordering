@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 3. Password cocok (mendukung hash bcrypt atau plain-text untuk data dummy awal)
             if (
                 $user &&
-                in_array(strtolower($user['role']), ['admin', 'kasir']) &&
+                in_array(strtolower($user['role']), ['admin', 'kasir', 'dapur']) &&
                 (password_verify($password, $user['password']) || $password === $user['password'])
             ) {
                 // Regenerasi session ID demi keamanan
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $_SESSION['user_id']  = $user['username'];
                 $_SESSION['username'] = $user['username'];
-                $_SESSION['role']     = strtolower($user['role']); // 'admin' atau 'kasir'
+                $_SESSION['role']     = strtolower($user['role']); // 'admin' atau 'kasir' atau 'dapur'
 
                 // Redirect sukses masuk ke dashboard pengelolaan pesanan
                 header('Location: UrusPesanan.php');

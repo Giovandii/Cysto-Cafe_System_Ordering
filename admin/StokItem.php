@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
+if (strtolower($_SESSION['role'] ?? '') === 'kasir') {
+    header('Location: UrusPesanan.php');
+    exit;
+}
 
 // 1. Set menu aktif agar tombol "Stok Item" di navbar otomatis menyala
 $active_menu = 'stok_item';

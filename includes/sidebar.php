@@ -32,6 +32,7 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
     <!-- Daftar Navigasi -->
     <nav class="sidebar-nav">
         <!-- 1. MENU BERSAMA (Bisa Diakses Kasir & Admin) -->
+        
         <a href="UrusPesanan.php" class="nav-btn <?= ($active_menu === 'urus_pesanan') ? 'active' : '' ?>">
             <span class="btn-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -42,6 +43,7 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
             <span class="btn-label">Urus Pesanan</span>
         </a>
 
+        <?php if ($user_role !== 'dapur'): ?>
         <a href="RiwayatPesanan.php" class="nav-btn <?= ($active_menu === 'riwayat_pesanan') ? 'active' : '' ?>">
             <span class="btn-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -51,7 +53,9 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
             </span>
             <span class="btn-label">Riwayat Pesanan</span>
         </a>
+        <?php endif; ?>
 
+        <?php if ($user_role !== 'kasir'): ?>
         <a href="StokItem.php" class="nav-btn <?= ($active_menu === 'stok_item') ? 'active' : '' ?>">
             <span class="btn-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -62,6 +66,7 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
             </span>
             <span class="btn-label">Stok Item</span>
         </a>
+        <?php endif; ?>
 
         <!-- 2. FITUR KHUSUS ADMIN (Hanya Muncul Jika Role = Admin) -->
         <?php if ($user_role === 'admin'): ?>
