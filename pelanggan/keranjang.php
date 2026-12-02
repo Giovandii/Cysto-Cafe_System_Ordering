@@ -1,24 +1,43 @@
 <?php
 session_start();
 
-// 1. Tangkap nomor meja
+require_once __DIR__ . '/../includes/koneksi.php';
+require_once __DIR__ . '/../includes/helpers.php';
+
+// 1. Tangkap nomor meja (hanya UUID resmi / takeaway yang diterima)
 if (isset($_GET['meja'])) {
-    $meja_baru = (int)$_GET['meja'];
-    if (isset($_SESSION['id_meja']) && $_SESSION['id_meja'] !== $meja_baru) {
-        unset($_SESSION['keranjang']);
+    $meja_baru  = trim((string)$_GET['meja']);
+    $nomor_baru = validasi_dan_ambil_meja($pdo, $meja_baru);
+
+    if ($nomor_baru !== false) {
+        if ($nomor_baru === 'Take Away') {
+            $meja_baru = 'Take Away';
+        }
+        if (isset($_SESSION['id_meja']) && $_SESSION['id_meja'] !== $meja_baru) {
+            unset($_SESSION['keranjang']);
+        }
+        $_SESSION['id_meja']    = $meja_baru;
+        $_SESSION['nomor_meja'] = $nomor_baru;
     }
-    $_SESSION['id_meja'] = $meja_baru;
 }
 
-$nomor_meja = $_SESSION['id_meja'] ?? 5;
+$id_meja_session = (string)($_SESSION['id_meja'] ?? '');
+
+if ($id_meja_session === '') {
+    header('Location: Menu.php');
+    exit;
+}
+
+$nomor_meja = $_SESSION['nomor_meja'] ?? (validasi_dan_ambil_meja($pdo, $id_meja_session) ?: $id_meja_session);
+
+// Parameter URL menu dalam bentuk UUID (Menu.php menolak angka murni)
+$meja_param = uuid_dari_nomor_meja($pdo, $id_meja_session);
+$url_menu   = 'Menu.php' . ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
 
 // Inisialisasi keranjang kosong jika belum ada (ANTI DATA DUMMY!)
 if (!isset($_SESSION['keranjang'])) {
     $_SESSION['keranjang'] = [];
 }
-
-// 2. Hubungkan Helpers
-require_once __DIR__ . '/../includes/helpers.php';
 
 // 3. Logika Tambah / Kurang / Hapus Item di Keranjang
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
@@ -76,13 +95,13 @@ foreach ($_SESSION['keranjang'] as $item) {
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span>Meja <?= e($nomor_meja) ?></span>
+                <span><?= e(label_meja($nomor_meja)) ?></span>
             </div>
         </header>
 
         <!-- Judul & Tombol Kembali -->
         <h2 class="page-title">Keranjang Pesanan</h2>
-        <a href="Menu.php?meja=<?= e($nomor_meja) ?>" class="btn-back">
+        <a href="<?= e($url_menu) ?>" class="btn-back">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
@@ -95,7 +114,7 @@ foreach ($_SESSION['keranjang'] as $item) {
             <?php if (empty($_SESSION['keranjang'])): ?>
                 <div style="text-align: center; padding: 60px 10px; color: #7A6252;">
                     <p style="font-size: 16px; margin-bottom: 12px;">Keranjang pesananmu masih kosong.</p>
-                    <a href="Menu.php?meja=<?= e($nomor_meja) ?>" style="color: #5C4033; font-weight: bold; text-decoration: underline;">Pilih menu sekarang</a>
+                    <a href="<?= e($url_menu) ?>" style="color: #5C4033; font-weight: bold; text-decoration: underline;">Pilih menu sekarang</a>
                 </div>
             <?php else: ?>
                 <?php foreach ($_SESSION['keranjang'] as $item_key => $item): ?>

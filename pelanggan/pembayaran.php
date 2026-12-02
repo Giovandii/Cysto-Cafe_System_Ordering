@@ -152,6 +152,17 @@ try {
 
 $id_meja_raw = (string)$order['id_meja'];
 $nomor_meja  = validasi_dan_ambil_meja($pdo, $id_meja_raw) ?: $id_meja_raw;
+
+// Bangun parameter URL menu dalam bentuk UUID (Menu.php menolak angka murni)
+$meja_param = uuid_dari_nomor_meja($pdo, $id_meja_raw);
+if ($meja_param === false) {
+    $sesi_meja = (string)($_SESSION['id_meja'] ?? '');
+    $meja_param = ($sesi_meja !== '' && validasi_dan_ambil_meja($pdo, $sesi_meja) !== false)
+        ? $sesi_meja
+        : '';
+}
+$url_menu = 'Menu.php' . ($meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
+
 $total_bayar    = (float)$order['total'];
 $status_pesanan = strtolower($order['status'] ?? 'menunggu_pembayaran');
 $is_lunas       = ($status_pesanan === 'diproses' || $status_pesanan === 'selesai');
@@ -386,7 +397,7 @@ if ($is_qris && !$is_lunas) {
         <?php endif; ?>
 
         <!-- Tombol Kembali -->
-        <a href="Menu.php?meja=<?= urlencode($id_meja_raw) ?>" class="btn-home">
+        <a href="<?= e($url_menu) ?>" class="btn-home">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
@@ -399,7 +410,7 @@ if ($is_qris && !$is_lunas) {
     <!-- JAVASCRIPT: POLLING & SIMULATOR                                        -->
     <!-- ====================================================================== -->
     <script>
-    const noMeja = "<?= e($id_meja_raw) ?>";
+    const menuUrl         = "<?= e($url_menu) ?>";
     const orderId         = "<?= e($order_id) ?>";
     const currentStatus   = "<?= e($status_pesanan) ?>";
     const midtransOrderId = "<?= e($qris_data['midtrans_order_id'] ?? '') ?>";
@@ -421,7 +432,7 @@ if ($is_qris && !$is_lunas) {
                 // Munculkan notifikasi pop-up pembayaran berhasil
                 alert("Pembayaran Berhasil! Pesananmu sedang disiapkan dapur.");
                 // Langsung redirect kembali ke halaman menu
-                window.location.href = "Menu.php?meja=" + encodeURIComponent(noMeja);
+                window.location.href = menuUrl;
             } else {
                 alert("Gagal: " + (data.message || 'Terjadi kesalahan'));
                 if (btn) btn.disabled = false;
@@ -450,7 +461,7 @@ if ($is_qris && !$is_lunas) {
             if (data.status === 'diproses' || (data.status && data.status !== currentStatus)) {
                 // Notifikasi berhasil dan redirect ke menu
                 alert("✓ Pembayaran Berhasil! Pesananmu sedang disiapkan dapur.");
-                window.location.href = "Menu.php?meja=" + encodeURIComponent(noMeja);
+                window.location.href = menuUrl;
             }
         })
         .catch(() => {});

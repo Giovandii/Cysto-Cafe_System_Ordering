@@ -9,8 +9,12 @@ require_once __DIR__ . '/../includes/helpers.php';
 $id_meja_raw = (string)($_SESSION['id_meja'] ?? '');
 $nomor_meja  = $_SESSION['nomor_meja'] ?? (validasi_dan_ambil_meja($pdo, $id_meja_raw) ?: $id_meja_raw);
 
+// Parameter URL menu dalam bentuk UUID (Menu.php menolak angka murni)
+$meja_param = uuid_dari_nomor_meja($pdo, $id_meja_raw);
+$url_menu   = 'Menu.php' . ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
+
 if (empty($_SESSION['keranjang']) || $id_meja_raw === '') {
-    header("Location: Menu.php" . ($id_meja_raw !== '' ? "?meja=" . urlencode($id_meja_raw) : ""));
+    header("Location: " . $url_menu);
     exit;
 }
 
@@ -300,7 +304,7 @@ foreach ($_SESSION['keranjang'] as $item) {
                 <p style="font-size: 13px; color: #7A6252;">Tunjukkan kode pesanan ini ke kasir untuk melakukan pembayaran:</p>
                 <div class="order-badge-code"><?= e($order_id_berhasil) ?></div>
                 <p style="font-size: 12px; color: #888; margin-bottom: 20px;">Pesananmu otomatis tercatat di dashboard kasir.</p>
-                <a href="Menu.php?meja=<?= e($nomor_meja) ?>" style="display: block; background: #5C4033; color: white; padding: 12px; border-radius: 12px; text-decoration: none; font-weight: bold;">
+                <a href="<?= e($url_menu) ?>" style="display: block; background: #5C4033; color: white; padding: 12px; border-radius: 12px; text-decoration: none; font-weight: bold;">
                     Pesan Lagi / Selesai
                 </a>
             </div>
