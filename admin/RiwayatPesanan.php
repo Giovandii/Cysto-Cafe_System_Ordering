@@ -183,7 +183,7 @@ $history_orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <tr>
                 <td class="fw-bold"><?= e($h['id_pesanan']) ?></td>
                 <td><?= date('d-m-Y, H:i:s', strtotime($h['waktu_pesan'])) ?></td>
-                <td>Meja <?= e($h['id_meja']) ?></td>
+                <td><?= e(label_meja($h['id_meja'])) ?></td>
                 <td><?= strtoupper(e($h['metode'])) ?></td>
                 <td class="fw-bold">Rp<?= number_format($h['total'], 0, ',', '.') ?></td>
                 <td><span class="badge <?= $badge_class ?>"><?= $label ?></span></td>

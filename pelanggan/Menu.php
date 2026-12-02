@@ -1,16 +1,24 @@
 <?php
 session_start();
-
-// 1. TANGKAP NOMOR MEJA DARI LINK QR (Contoh: menu.php?meja=5)
+require_once __DIR__ . '/../includes/koneksi.php';
+require_once __DIR__ . '/../includes/helpers.php';
+// 1. TANGKAP ID MEJA DARI LINK QR (Hanya UUID resmi atau takeaway)
 if (isset($_GET['meja'])) {
-    $meja_baru = (int)$_GET['meja'];
-
-    // Jika ganti meja, bersihkan keranjang
-    if (isset($_SESSION['id_meja']) && $_SESSION['id_meja'] !== $meja_baru) {
-        unset($_SESSION['keranjang']);
+    $meja_input  = trim((string)$_GET['meja']);
+    $nomor_fisik = validasi_dan_ambil_meja($pdo, $meja_input);
+    if ($nomor_fisik === false) {
+        unset($_SESSION['id_meja'], $_SESSION['nomor_meja']);
+    } else {
+        if ($nomor_fisik === 'Take Away') {
+            $meja_input = 'Take Away';
+        }
+        // Jika ganti meja, bersihkan keranjang
+        if (isset($_SESSION['id_meja']) && $_SESSION['id_meja'] !== $meja_input) {
+            unset($_SESSION['keranjang']);
+        }
+        $_SESSION['id_meja']    = $meja_input;
+        $_SESSION['nomor_meja'] = $nomor_fisik;
     }
-
-    $_SESSION['id_meja'] = $meja_baru;
 }
 
 // Proteksi Meja
@@ -23,7 +31,7 @@ if (empty($_SESSION['id_meja'])) {
     ");
 }
 
-$nomor_meja = $_SESSION['id_meja'];
+$nomor_meja = $_SESSION['nomor_meja'] ?? $_SESSION['id_meja'];
 
 // 2. TANGKAP REQUEST TAMBAH KERANJANG DENGAN CATATAN (AJAX)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'tambah_keranjang') {
@@ -95,10 +103,6 @@ if (!empty($_SESSION['keranjang'])) {
     }
 }
 
-// 4. HUBUNGKAN KE DATABASE & HELPERS
-require_once __DIR__ . '/../includes/koneksi.php';
-require_once __DIR__ . '/../includes/helpers.php';
-
 // 5. FILTER KATEGORI & PENCARIAN
 $kategori = strtolower($_GET['kategori'] ?? 'semua');
 $search   = trim($_GET['q'] ?? '');
@@ -133,7 +137,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cysto Cafe - Meja <?= e($nomor_meja) ?></title>
+    <title>Cysto Cafe - <?= strtolower((string)$nomor_meja) === 'take away' ? 'Take Away' : 'Meja ' . e($nomor_meja) ?></title>
     <style>
         /* PENGATURAN WARNA DAN JENIS FONT */
         :root {
@@ -640,7 +644,7 @@ try {
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span>Meja <?= e($nomor_meja) ?></span>
+                <span><?= strtolower((string)$nomor_meja) === 'take away' ? 'Take Away' : 'Meja ' . e($nomor_meja) ?></span>
             </div>
         </header>
 

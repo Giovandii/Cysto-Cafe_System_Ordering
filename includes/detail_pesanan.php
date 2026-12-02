@@ -71,7 +71,7 @@ function render_detail_pesanan(array $detail, string $mode = 'urus'): void
     <div class="pop-print-only">Struk Pesanan - Cafe Menu</div>
 
     <div class="pop-head">
-        <span><?= $isRiwayat ? 'Rincian Riwayat Order' : 'Detail/Edit Order' ?>: ID <?= e($o['id_pesanan']) ?> (Meja <?= e($o['id_meja']) ?>)</span>
+        <span><?= $isRiwayat ? 'Rincian Riwayat Order' : 'Detail/Edit Order' ?>: ID <?= e($o['id_pesanan']) ?> (<?= e(label_meja($o['id_meja'])) ?>)</span>
         <button type="button" class="pop-x no-print" data-tutup aria-label="Tutup">&times;</button>
     </div>
 

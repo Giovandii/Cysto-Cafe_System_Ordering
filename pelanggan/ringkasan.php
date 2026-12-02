@@ -3,18 +3,16 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// 1. Pastikan Nomor Meja Tersedia
-$nomor_meja = $_SESSION['id_meja'] ?? 5;
-
-// Jika keranjang kosong, kembalikan ke menu
-if (empty($_SESSION['keranjang'])) {
-    header("Location: Menu.php?meja=" . urlencode($nomor_meja));
-    exit;
-}
-
-// 2. Hubungkan Database & Helper
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../includes/helpers.php';
+
+$id_meja_raw = (string)($_SESSION['id_meja'] ?? '');
+$nomor_meja  = $_SESSION['nomor_meja'] ?? (validasi_dan_ambil_meja($pdo, $id_meja_raw) ?: $id_meja_raw);
+
+if (empty($_SESSION['keranjang']) || $id_meja_raw === '') {
+    header("Location: Menu.php" . ($id_meja_raw !== '' ? "?meja=" . urlencode($id_meja_raw) : ""));
+    exit;
+}
 
 // 3. Hitung Total Tagihan & Siapkan Salinan Item
 $total_bayar = 0;

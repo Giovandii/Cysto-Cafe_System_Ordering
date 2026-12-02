@@ -22,6 +22,15 @@ function e($value)
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+function label_meja($meja)
+{
+    $s = trim((string)($meja ?? ''));
+    if (strtolower($s) === 'take away' || strtolower($s) === 'takeaway') {
+        return 'Take Away';
+    }
+    return 'Meja ' . $s;
+}
+
 /**
  * ------------------------------------------------------------------------------
  * FUNGSI 2: BUAT TRANSAKSI QRIS RESMI VIA MIDTRANS CORE API
@@ -52,7 +61,7 @@ function buat_midtrans_qris($order_id, $gross_amount)
     $payload = [
         'payment_type' => 'qris',
         'transaction_details' => [
-            'order_id'     => $order_id . '-' . substr(time(), -4),
+            'order_id'     => $order_id . '-' . time(),
             'gross_amount' => (int)$gross_amount
         ],
         'qris' => [
@@ -119,10 +128,71 @@ function cek_status_midtrans($midtrans_order_id)
         'Authorization: Basic ' . $auth
     ]);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
     $res = curl_exec($ch);
     curl_close($ch);
 
     $json = json_decode($res, true);
     return $json['transaction_status'] ?? 'pending';
+}
+
+/**
+ * ------------------------------------------------------------------------------
+ * FUNGSI 4: VALIDASI DAN PEMETAAN UUID MEJA KE NOMOR MEJA FISIK
+ * ------------------------------------------------------------------------------
+ * Mencegah ID Enumeration. Mengunci akses agar parameter angka biasa (seperti ?meja=9)
+ * DITOLAK otomatis. Hanya menerima UUID resmi yang terdaftar bagi stakeholder.
+ *
+ * @param PDO|null $pdo Instance koneksi database
+ * @param string $id_meja String UUID dari parameter URL
+ * @return int|false Nomor meja fisik jika valid, atau false jika ditolak/tidak valid
+ */
+function validasi_dan_ambil_meja($pdo, $id_meja)
+{
+    $id_meja = trim((string)$id_meja);
+
+    if (strtolower($id_meja) === 'take away' || strtolower($id_meja) === 'takeaway') {
+        return 'Take Away';
+    }
+
+// 1. BLOKIR KERAS JIKA BERUPA ANGKA LANGSUNG (Misal ?meja=9, ?meja=1, dsb)
+    if (empty($id_meja) || ctype_digit($id_meja) || is_numeric($id_meja)) {
+        return false;
+    }
+
+    // 2. Daftar Pemetaan UUID Meja Resmi Stakeholder (Meja 1 s.d 10)
+    $daftar_meja_resmi = [
+        'c8a1b2c3-4d5e-4f6a-8b9c-1d2e3f4a5b01' => 1,
+        'd9b2c3d4-5e6f-4a7b-9c0d-2e3f4a5b6c02' => 2,
+        'e0c3d4e5-6f7a-4b8c-0d1e-3f4a5b6c7d03' => 3,
+        'f1d4e5f6-7a8b-4c9d-1e2f-4a5b6c7d8e04' => 4,
+        'a2e5f6a7-8b9c-4d0e-2f3a-5b6c7d8e9f05' => 5,
+        'b3f6a7b8-9c0d-4e1f-3a4b-6c7d8e9f0a06' => 6,
+        'c4a7b8c9-0d1e-4f2a-4b5c-7d8e9f0a1b07' => 7,
+        'd5b8c9d0-1e2f-4a3b-5c6d-8e9f0a1b2c08' => 8,
+        'e6c9d0e1-2f3a-4b4c-6d7e-9f0a1b2c3d09' => 9,
+        'f7d0e1f2-3a4b-4c5d-7e8f-0a1b2c3d4e10' => 10,
+    ];
+
+    // 3. Cek ke tabel meja di database jika koneksi tersedia
+    if ($pdo instanceof PDO) {
+        try {
+            $stmt = $pdo->prepare("SELECT nomor_meja FROM meja WHERE id_meja = :id LIMIT 1");
+            $stmt->execute([':id' => $id_meja]);
+            $nomor = $stmt->fetchColumn();
+            if ($nomor !== false) {
+                return (int)$nomor;
+            }
+        } catch (Exception $e) {
+            // Jika tabel meja belum dieksekusi di database, lanjutkan ke daftar resmi
+        }
+    }
+
+    // 4. Cek ke daftar pemetaan resmi
+    if (isset($daftar_meja_resmi[$id_meja])) {
+        return (int)$daftar_meja_resmi[$id_meja];
+    }
+
+    // Tidak ditemukan di daftar resmi
+    return false;
 }

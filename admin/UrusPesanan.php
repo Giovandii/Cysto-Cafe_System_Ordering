@@ -159,7 +159,7 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                                     <tr style="<?= ($selected_id === $o['id_pesanan']) ? 'background-color: #EDE5DD;' : '' ?>">
                                         <td class="fw-bold"><?= e($o['id_pesanan']) ?></td>
                                         <td><?= date('d-m-Y, H:i:s', strtotime($o['waktu_pesan'])) ?></td>
-                                        <td>Meja <?= e($o['id_meja']) ?></td>
+                                        <td><?= e(label_meja($o['id_meja'])) ?></td>
                                         <td><?= strtoupper(e($o['metode'])) ?></td>
                                         <td><span class="badge <?= $badge_class ?>"><?= $status_label ?></span></td>
                                         <td class="action-btns">

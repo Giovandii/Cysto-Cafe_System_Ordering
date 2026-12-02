@@ -60,11 +60,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             // 2. Catat ke tabel transaksi sebagai lunas via QRIS
             $id_trx = 'TRX-' . strtoupper(substr(uniqid(), -4));
             $stmt_trx = $pdo->prepare("
-                INSERT INTO transaksi (id_transaksi, id_pesanan, total_bayar, metode, terbayar, kembali, kasir_username)
-                VALUES (:id_trx, :id_pesanan, :total, 'QRIS', :total, 0, NULL)
-                ON CONFLICT (id_pesanan) DO UPDATE 
-                SET metode = 'QRIS', total_bayar = EXCLUDED.total_bayar, terbayar = EXCLUDED.total_bayar, kembali = 0, kasir_username = NULL
-            ");
+                 INSERT INTO transaksi (id_transaksi, id_pesanan, total_bayar, metode, terbayar, kembali, kasir_username)
+                 VALUES (:id_trx, :id, (SELECT total FROM pesanan WHERE id_pesanan = :id), 'QRIS', (SELECT total FROM pesanan WHERE id_pesanan = :id), 0, NULL)
+                 ON CONFLICT (id_pesanan) DO UPDATE SET metode = 'QRIS'
+             ");
             $stmt_trx->execute([
                 ':id_trx'     => $id_trx,
                 ':id_pesanan' => $order_id,
@@ -145,7 +144,8 @@ try {
     die("Gagal mengambil data pesanan: " . $e->getMessage());
 }
 
-$nomor_meja     = (int)$order['id_meja'];
+$id_meja_raw = (string)$order['id_meja'];
+$nomor_meja  = validasi_dan_ambil_meja($pdo, $id_meja_raw) ?: $id_meja_raw;
 $total_bayar    = (float)$order['total'];
 $status_pesanan = strtolower($order['status'] ?? 'menunggu_pembayaran');
 $is_lunas       = ($status_pesanan === 'diproses' || $status_pesanan === 'selesai');
@@ -189,7 +189,7 @@ if ($is_qris && !$is_lunas) {
                     <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span>Meja <?= e($nomor_meja) ?></span>
+                <span><?= e(label_meja($nomor_meja)) ?></span>
             </div>
         </header>
 
@@ -256,7 +256,7 @@ if ($is_qris && !$is_lunas) {
                     </div>
                     <div class="receipt-row">
                         <span>Nomor Meja:</span>
-                        <span>Meja <?= e($nomor_meja) ?></span>
+                        <span><?= e(label_meja($nomor_meja)) ?></span>
                     </div>
                     <div class="receipt-row">
                         <span>Metode Pembayaran:</span>
@@ -313,7 +313,7 @@ if ($is_qris && !$is_lunas) {
                     Rp <?= number_format($total_bayar, 0, ',', '.') ?>
                 </div>
                 <div style="font-size: 12px; color: #8C7D70; margin-bottom: 14px;">
-                    Kode Pesanan: <strong><?= e($order_id) ?></strong> (Meja <?= $nomor_meja ?>)
+                    Kode Pesanan: <strong><?= e($order_id) ?></strong> (<?= e(label_meja($nomor_meja)) ?>)
                 </div>
 
                 <!-- Info Panduan Scan -->
@@ -370,7 +370,7 @@ if ($is_qris && !$is_lunas) {
                     <strong>Langkah Selanjutnya:</strong>
                     <ol>
                         <li>Silakan menuju meja kasir Cysto Cafe.</li>
-                        <li>Tunjukkan atau sebutkan Kode Pesanan <strong><?= e($order_id) ?></strong> (Meja <?= e($nomor_meja) ?>).</li>
+                        <li>Tunjukkan atau sebutkan Kode Pesanan <strong><?= e($order_id) ?></strong> (<?= e(label_meja($nomor_meja)) ?>).</li>
                         <li>Lakukan pembayaran tunai sesuai nominal di atas.</li>
                         <li>Kasir akan mengonfirmasi pesananmu di sistem kasir dan pesanan akan segera diantar ke mejamu.</li>
                     </ol>
@@ -380,7 +380,7 @@ if ($is_qris && !$is_lunas) {
         <?php endif; ?>
 
         <!-- Tombol Kembali -->
-        <a href="Menu.php?meja=<?= e($nomor_meja) ?>" class="btn-home">
+        <a href="Menu.php?meja=<?= urlencode($id_meja_raw) ?>" class="btn-home">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
@@ -393,7 +393,7 @@ if ($is_qris && !$is_lunas) {
     <!-- JAVASCRIPT: POLLING & SIMULATOR                                        -->
     <!-- ====================================================================== -->
     <script>
-    const noMeja = "<?= e($nomor_meja) ?>";
+    const noMeja = "<?= e($id_meja_raw) ?>";
     const orderId         = "<?= e($order_id) ?>";
     const currentStatus   = "<?= e($status_pesanan) ?>";
     const midtransOrderId = "<?= e($qris_data['midtrans_order_id'] ?? '') ?>";
