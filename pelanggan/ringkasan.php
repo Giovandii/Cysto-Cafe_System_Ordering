@@ -199,6 +199,15 @@ foreach ($_SESSION['keranjang'] as $item) {
 
         <h2 class="page-title">Ringkasan Pesanan</h2>
 
+        <!-- Tombol Kembali ke Keranjang -->
+        <a href="keranjang.php" class="btn-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Kembali ke Keranjang</span>
+        </a>
+
         <?php if (!empty($error_msg)): ?>
             <div style="background-color: #F8D7DA; color: #721C24; padding: 12px; border-radius: 10px; margin-bottom: 16px; font-size: 13px;">
                 <?= e($error_msg) ?>
