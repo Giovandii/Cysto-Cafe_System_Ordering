@@ -156,7 +156,7 @@ function validasi_dan_ambil_meja($pdo, $id_meja)
     }
 
 // 1. BLOKIR KERAS JIKA BERUPA ANGKA LANGSUNG (Misal ?meja=9, ?meja=1, dsb)
-    if (empty($id_meja) || ctype_digit($id_meja) || is_numeric($id_meja)) {
+    if (empty($id_meja) || preg_match('/^\d+$/', $id_meja) || is_numeric($id_meja)) {
         return false;
     }
 
