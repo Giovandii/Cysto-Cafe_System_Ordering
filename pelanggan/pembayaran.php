@@ -60,14 +60,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             // 2. Catat ke tabel transaksi sebagai lunas via QRIS
             $id_trx = 'TRX-' . strtoupper(substr(uniqid(), -4));
             $stmt_trx = $pdo->prepare("
-                 INSERT INTO transaksi (id_transaksi, id_pesanan, total_bayar, metode, terbayar, kembali, kasir_username)
-                 VALUES (:id_trx, :id, (SELECT total FROM pesanan WHERE id_pesanan = :id), 'QRIS', (SELECT total FROM pesanan WHERE id_pesanan = :id), 0, NULL)
-                 ON CONFLICT (id_pesanan) DO UPDATE SET metode = 'QRIS'
-             ");
+                INSERT INTO transaksi (id_transaksi, id_pesanan, total_bayar, metode, terbayar, kembali, kasir_username)
+                VALUES (:id_trx, :id_pesanan, :total_bayar, 'QRIS', :terbayar, 0, NULL)
+                ON CONFLICT (id_pesanan) DO UPDATE
+                SET metode = 'QRIS', total_bayar = EXCLUDED.total_bayar, terbayar = EXCLUDED.terbayar, kembali = 0, kasir_username = NULL
+            ");
             $stmt_trx->execute([
-                ':id_trx'     => $id_trx,
-                ':id_pesanan' => $order_id,
-                ':total'      => $total_bayar
+                ':id_trx'      => $id_trx,
+                ':id_pesanan'  => $order_id,
+                ':total_bayar' => $total_bayar,
+                ':terbayar'    => $total_bayar
             ]);
 
             $pdo->commit();
@@ -93,17 +95,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $midtrans_status = cek_status_midtrans($midtrans_id);
             if ($midtrans_status === 'settlement' || $midtrans_status === 'capture') {
                 // Midtrans menyatakan lunas -> update database lokal
-                $stmt_up = $pdo->prepare("UPDATE pesanan SET status = 'diproses' WHERE id_pesanan = :id");
-                $stmt_up->execute([':id' => $order_id]);
+                $stmt_cek = $pdo->prepare("SELECT total FROM pesanan WHERE id_pesanan = :id");
+                $stmt_cek->execute([':id' => $order_id]);
+                $total_bayar = (float)($stmt_cek->fetchColumn() ?: 0);
 
                 $stmt_trx = $pdo->prepare("
                     INSERT INTO transaksi (id_transaksi, id_pesanan, total_bayar, metode, terbayar, kembali, kasir_username)
-                    VALUES (:id_trx, (SELECT total FROM pesanan WHERE id_pesanan = :id), 'QRIS', (SELECT total FROM pesanan WHERE id_pesanan = :id), 0, NULL)
-                    ON CONFLICT (id_pesanan) DO UPDATE SET metode = 'QRIS'
+                    VALUES (:id_trx, :id_pesanan, :total_bayar, 'QRIS', :terbayar, 0, NULL)
+                    ON CONFLICT (id_pesanan) DO UPDATE
+                    SET metode = 'QRIS', total_bayar = EXCLUDED.total_bayar, terbayar = EXCLUDED.terbayar, kembali = 0, kasir_username = NULL
                 ");
                 $stmt_trx->execute([
-                    ':id_trx' => 'TRX-' . strtoupper(substr(uniqid(), -4)),
-                    ':id'     => $order_id
+                    ':id_trx'      => 'TRX-' . strtoupper(substr(uniqid(), -4)),
+                    ':id_pesanan'  => $order_id,
+                    ':total_bayar' => $total_bayar,
+                    ':terbayar'    => $total_bayar
                 ]);
 
                 echo json_encode(['status' => 'diproses']);
