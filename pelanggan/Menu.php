@@ -805,30 +805,30 @@ try {
 
         if (isMinuman) {
             container.innerHTML = `
-                <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
+                <label class="checkbox-label">
                     <input type="checkbox" name="opt_catatan" value="Ice" onchange="handleCheckboxChange(this)">
                     <span>Ice (Dingin)</span>
                 </label>
-                <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
+                <label class="checkbox-label">
                     <input type="checkbox" name="opt_catatan" value="No Ice" onchange="handleCheckboxChange(this)">
                     <span>No Ice (Hangat/Tanpa Es)</span>
                 </label>
-                <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
+                <label class="checkbox-label">
                     <input type="checkbox" name="opt_catatan" value="other" onchange="toggleOtherNote(this)">
                     <span>Other (Catatan Manual)</span>
                 </label>
             `;
         } else if(isMakanan){
             container.innerHTML = `
-                <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
+                <label class="checkbox-label">
                     <input type="checkbox" name="opt_catatan" value="Pedas" onchange="handleCheckboxChange(this)">
                     <span>Pedas</span>
                 </label>
-                <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
+                <label class="checkbox-label">
                     <input type="checkbox" name="opt_catatan" value="Tidak Pedas" onchange="handleCheckboxChange(this)">
                     <span>Tidak Pedas</span>
                 </label>
-                <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
+                <label class="checkbox-label">
                     <input type="checkbox" name="opt_catatan" value="other" onchange="toggleOtherNote(this)">
                     <span>Other (Catatan Manual)</span>
                 </label>
@@ -837,7 +837,7 @@ try {
 
         else {
             container.innerHTML = `
-                <label class="checkbox-label" onclick="handleCheckboxClick(event, this)">
+                <label class="checkbox-label">
                     <input type="checkbox" name="opt_catatan" value="other" onchange="toggleOtherNote(this)">
                     <span>Other (Catatan Manual)</span>
                 </label>
@@ -880,17 +880,6 @@ try {
             parent.classList.remove('checked');
             otherContainer.style.display = 'none';
             modalNote.value = '';
-        }
-    }
-
-    function handleCheckboxClick(e, label) {
-        if (e.target.tagName.toLowerCase() === 'input') return;
-        const cb = label.querySelector('input[type="checkbox"]');
-        cb.checked = !cb.checked;
-        if (cb.value === 'other') {
-            toggleOtherNote(cb);
-        } else {
-            handleCheckboxChange(cb);
         }
     }
 
