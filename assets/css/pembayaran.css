@@ -2,7 +2,9 @@
  * ==============================================================================
  * STYLESHEET: PEMBAYARAN & STATUS PESANAN (Cysto Cafe)
  * Lokasi File: assets/css/pembayaran.css
- * Diperuntukkan untuk: pelanggan/Pembayaran.php
+ * Diperuntukkan untuk: pelanggan/order-detail.php (kartu pay-card-main, QRIS,
+ * instruksi tunai, simulator). Sebelumnya dipakai pelanggan/pembayaran.php yang
+ * kini hanya berisi redirect.
  * ==============================================================================
  */
 

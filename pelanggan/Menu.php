@@ -218,6 +218,33 @@ try {
             font-weight: 700;
         }
 
+        /* Tombol Status Pesanan (frame Figma: MenuPick) */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-pill {
+            background-color: #FFFFFF;
+            border: 1.5px solid var(--color-border);
+            border-radius: 12px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--color-primary);
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .status-pill:hover {
+            background-color: #FAF5F0;
+            border-color: var(--color-primary);
+        }
+
         /* KOLOM PENCARIAN MENU */
         .search-box {
             width: 100%;
@@ -639,12 +666,22 @@ try {
                 <span class="brand-name">Cysto</span>
             </div>
 
-            <div class="table-pill">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                </svg>
-                <span><?= strtolower((string)$nomor_meja) === 'take away' ? 'Take Away' : 'Meja ' . e($nomor_meja) ?></span>
+            <div class="header-actions">
+                <a href="status-pesanan.php" class="status-pill">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polyline points="12 7 12 12 15.5 14"></polyline>
+                    </svg>
+                    <span>Status</span>
+                </a>
+
+                <div class="table-pill">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span><?= strtolower((string)$nomor_meja) === 'take away' ? 'Take Away' : 'Meja ' . e($nomor_meja) ?></span>
+                </div>
             </div>
         </header>
 

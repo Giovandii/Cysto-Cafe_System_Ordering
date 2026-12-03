@@ -99,6 +99,43 @@ function buat_midtrans_qris($order_id, $gross_amount)
 
 /**
  * ------------------------------------------------------------------------------
+ * FUNGSI 3A: QRIS UNTUK SATU PESANAN (DENGAN CACHE SESI)
+ * ------------------------------------------------------------------------------
+ * buat_midtrans_qris() membuat charge baru di Midtrans setiap kali dipanggil,
+ * sehingga refresh halaman menghasilkan QR baru dan charge lama jadi yatim.
+ * Fungsi ini menyimpan hasil charge per order_id di sesi pelanggan sehingga QR
+ * yang tampil stabil selama satu kunjungan.
+ *
+ * @param string $order_id      ID unik pesanan kafe
+ * @param int|float $gross_amount Total tagihan pesanan
+ * @return array|false Informasi QRIS dari Midtrans
+ */
+function qris_untuk_pesanan($order_id, $gross_amount)
+{
+    $kunci = 'midtrans_qris_' . $order_id;
+
+    if (!empty($_SESSION[$kunci]) && is_array($_SESSION[$kunci])) {
+        return $_SESSION[$kunci];
+    }
+
+    $data = buat_midtrans_qris($order_id, $gross_amount);
+    if ($data !== false) {
+        $_SESSION[$kunci] = $data;
+    }
+
+    return $data;
+}
+
+/**
+ * Buang cache QRIS sebuah pesanan (dipanggil saat pembayaran sudah lunas).
+ */
+function lupakan_qris_pesanan($order_id)
+{
+    unset($_SESSION['midtrans_qris_' . $order_id]);
+}
+
+/**
+ * ------------------------------------------------------------------------------
  * FUNGSI 3: CEK STATUS TRANSAKSI KE MIDTRANS
  * ------------------------------------------------------------------------------
  * Digunakan untuk mengecek apakah pelanggan sudah membayar QRIS di simulator.

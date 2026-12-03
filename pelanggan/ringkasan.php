@@ -99,8 +99,8 @@ foreach ($_SESSION['keranjang'] as $item) {
         // 4. Kosongkan keranjang setelah berhasil disimpan
         unset($_SESSION['keranjang']);
 
-        // 5. Redirect ke halaman pembayaran sesuai metode
-        header("Location: pembayaran.php?order_id=" . urlencode($id_pesanan) . "&metode=" . urlencode($metode_pembayaran));
+        // 5. Redirect ke halaman detail pesanan (tahap pembayaran & status)
+        header("Location: order-detail.php?order_id=" . urlencode($id_pesanan) . "&metode=" . urlencode($metode_pembayaran));
         exit;
 
     } catch (Exception $e) {

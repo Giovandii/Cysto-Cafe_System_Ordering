@@ -1,0 +1,412 @@
+/**
+ * ==============================================================================
+ * STYLESHEET: STATUS PESANAN & DETAIL PESANAN (Cysto Cafe)
+ * Lokasi File: assets/css/status-pesanan.css
+ * Diperuntukkan untuk: pelanggan/status-pesanan.php, pelanggan/order-detail.php
+ * Referensi Figma: frame StatusTable, OrderDetail-*
+ * ==============================================================================
+ * Catatan: gaya kartu pembayaran (.pay-card-main, .qris-*, .info-step-list,
+ * .mock-sandbox-box, .order-id-highlight) tetap diambil dari pembayaran.css.
+ * ==============================================================================
+ */
+
+/* 1. Kelompok Akordeon Status (StatusTable) */
+.status-group {
+    background-color: #F7F3EC;
+    border: 2px solid #986748;
+    border-radius: 14px;
+    margin-bottom: 18px;
+    overflow: hidden;
+}
+
+.status-group-head {
+    width: 100%;
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px 16px;
+    cursor: pointer;
+    color: #4A3326;
+}
+
+.status-group-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #4A3326;
+    text-align: left;
+}
+
+.status-group-icon {
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
+    color: #6B4A35;
+    flex-shrink: 0;
+}
+
+.status-group-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8C7D70;
+    background: #FFFFFF;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin-left: auto;
+    margin-right: 10px;
+}
+
+.status-group-body {
+    padding: 0 12px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.status-group-body[hidden] {
+    display: none;
+}
+
+.status-empty {
+    text-align: center;
+    font-size: 13px;
+    color: #8C7D70;
+    padding: 6px 0 2px 0;
+}
+
+/* 2. Kartu Pesanan Ringkas (daftar status-pesanan) */
+.order-card {
+    background-color: #FBFAF8;
+    border: 1.5px solid var(--color-border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(92, 64, 51, 0.05);
+}
+
+.order-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background-color: #F7F3EC;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.oc-label {
+    display: block;
+    font-size: 12.5px;
+    color: #7A6252;
+    margin-bottom: 1px;
+}
+
+.oc-id {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #4A3326;
+    letter-spacing: 0.4px;
+}
+
+.oc-date {
+    text-align: right;
+    font-size: 13px;
+    color: #4A3326;
+    line-height: 1.35;
+}
+
+.oc-date strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.oc-date span {
+    font-weight: 700;
+    color: #6B4A35;
+}
+
+.order-card-items {
+    background-color: #FFFFFF;
+}
+
+.oc-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #EFE7DE;
+}
+
+.oc-item-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.oc-item-name {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #4A3326;
+}
+
+.oc-item-sub {
+    display: block;
+    font-size: 12px;
+    color: #8C7D70;
+    margin-top: 2px;
+}
+
+.oc-item-note {
+    display: block;
+    font-size: 12px;
+    font-style: italic;
+    color: #8C5435;
+    background: #FDF6E9;
+    padding: 2px 14px;
+}
+
+.oc-item-price {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #4A3326;
+    white-space: nowrap;
+}
+
+.oc-item-qty {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #4A3326;
+    min-width: 28px;
+    text-align: right;
+}
+
+.order-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background-color: #F7F3EC;
+    border-top: 1.5px solid var(--color-border);
+}
+
+.oc-total {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #4A3326;
+}
+
+.btn-detail {
+    background-color: #6B4A35;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 7px 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(74, 51, 40, 0.25);
+}
+
+.btn-detail:hover {
+    background-color: #54382A;
+}
+
+/* 3. Kartu Pesanan Detail (order-detail, baris catatan & total) */
+.order-card-detail .oc-item {
+    align-items: flex-start;
+    padding: 12px 16px;
+}
+
+.order-card-detail .oc-item-price {
+    font-size: 16px;
+    padding-top: 2px;
+}
+
+.order-card-detail .oc-item-note {
+    padding: 6px 16px;
+    background-color: #FDF6E9;
+}
+
+.order-card-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    background-color: #F7F3EC;
+}
+
+.order-card-total span {
+    font-size: 16px;
+    font-weight: 700;
+    color: #4A3326;
+}
+
+/* 4. Pelacak Tahap Vertikal (OrderDetail-*) */
+.track-steps {
+    list-style: none;
+    margin: 34px 0 10px 0;
+    padding: 0;
+}
+
+.track-step {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 26px;
+}
+
+.track-step:last-child {
+    padding-bottom: 0;
+}
+
+.track-step::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    bottom: -2px;
+    width: 2px;
+    background-color: #D9D2CA;
+}
+
+.track-step:last-child::before {
+    display: none;
+}
+
+.track-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #FFFFFF;
+    border: 1.5px solid #D9D2CA;
+    color: #A79A8E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+.track-dot svg {
+    width: 16px;
+    height: 16px;
+    display: none;
+}
+
+.track-label {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #4A3326;
+}
+
+.track-step.is-done .track-dot {
+    background-color: #6B4A35;
+    border-color: #6B4A35;
+    color: #FFFFFF;
+}
+
+.track-step.is-done .track-dot .ico-check {
+    display: block;
+}
+
+.track-step.is-active .track-dot {
+    background-color: #6B4A35;
+    border-color: #6B4A35;
+    color: #FFFFFF;
+    animation: trackPulse 1.5s infinite;
+}
+
+.track-step.is-active .track-dot .ico-wave {
+    display: block;
+}
+
+@keyframes trackPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* 5. Judul Panel Pembayaran & Banner Status */
+.panel-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #4A3326;
+    margin: 26px 0 12px 0;
+}
+
+.panel-title:first-child {
+    margin-top: 0;
+}
+
+.status-banner {
+    background-color: #FAF7F2;
+    border: 1.5px dashed var(--color-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #6B5547;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+/* 6. Tombol Bawah Tetap (StatusTable & OrderDetail) */
+.bottom-fixed {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 370px;
+    background-color: #6B4A35;
+    color: #FFFFFF;
+    text-decoration: none;
+    border-radius: 15px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 15.5px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(74, 51, 40, 0.35);
+    z-index: 999;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.bottom-fixed:hover {
+    background-color: #54382A;
+    transform: translateX(-50%) translateY(-2px);
+}
+
+.bottom-fixed.is-back {
+    justify-content: flex-start;
+}
+
+/* 7. Notifikasi Singkat Saat Pembayaran Berhasil */
+.toast-pay {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #1E824C;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 11px 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    z-index: 1200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.toast-pay.is-show {
+    opacity: 1;
+}
