@@ -44,6 +44,7 @@ function render_detail_pesanan(array $detail, string $mode = 'urus'): void
     $items  = $detail['items'];
     $role   = strtolower($_SESSION['role'] ?? 'kasir');
     $isDapur = ($role === 'dapur');
+    $isAdmin = ($role === 'admin');
     $isRiwayat = ($mode === 'riwayat');
 
     $total     = (float)$o['total'];
@@ -164,7 +165,14 @@ function render_detail_pesanan(array $detail, string $mode = 'urus'): void
                             'selesai'  => 'Selesai',
                         ];
                         $statusDefault = ($statusNow === 'selesai') ? 'selesai' : 'diproses';
-                    } else {
+                    }  else if ($isAdmin) {
+                        $opsiStatus = [
+                            'menunggu_pembayaran' => 'Menunggu',
+                            'diproses' => 'Proses',
+                            'selesai'  => 'Selesai',
+                        ];
+                    }
+                    else {
                         $opsiStatus = [
                             'diproses'            => 'Proses',
                             'menunggu_pembayaran' => 'Menunggu',

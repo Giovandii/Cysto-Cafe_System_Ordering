@@ -281,52 +281,92 @@ function render_area_live(array $pesanan, array $items, string $tahap, bool $is_
     return (string)ob_get_clean();
 }
 
+/**
+ * Tandai pesanan QRIS lunas. Aman dipanggil berkali-kali (idempoten).
+ * @return string 'lunas' | 'sudah_lunas' | 'tidak_valid' | 'gagal'
+ */
+function tandai_lunas_qris(PDO $pdo, string $order_id): string
+{
+    try {
+        $pdo->beginTransaction();
+
+        // Kunci baris supaya simulator & polling tidak balapan
+        $stmt = $pdo->prepare("SELECT total, status FROM pesanan WHERE id_pesanan = :id FOR UPDATE");
+        $stmt->execute([':id' => $order_id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$row) {
+            $pdo->rollBack();
+            return 'tidak_valid';
+        }
+
+        $status = strtolower((string)$row['status']);
+        if (in_array($status, ['diproses', 'selesai'], true)) {
+            $pdo->rollBack();
+            return 'sudah_lunas';
+        }
+        if ($status !== 'menunggu_pembayaran') {   // mis. batal
+            $pdo->rollBack();
+            return 'tidak_valid';
+        }
+
+        $total = (float)$row['total'];
+
+        $pdo->prepare("UPDATE pesanan SET status = 'diproses' WHERE id_pesanan = :id")
+            ->execute([':id' => $order_id]);
+
+        $pdo->prepare("
+            INSERT INTO transaksi (id_transaksi, id_pesanan, total_bayar, metode, terbayar, kembali, kasir_username)
+            VALUES (:id_trx, :id_pesanan, :total_bayar, 'QRIS', :terbayar, 0, NULL)
+            ON CONFLICT (id_pesanan) DO UPDATE
+            SET metode = 'QRIS', total_bayar = EXCLUDED.total_bayar,
+                terbayar = EXCLUDED.terbayar, kembali = 0, kasir_username = NULL
+        ")->execute([
+            ':id_trx'      => 'TRX-' . strtoupper(bin2hex(random_bytes(5))),
+            ':id_pesanan'  => $order_id,
+            ':total_bayar' => $total,
+            ':terbayar'    => $total,
+        ]);
+
+        $pdo->commit();
+        lupakan_qris_pesanan($order_id);
+        return 'lunas';
+    } catch (Exception $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('tandai_lunas_qris(' . $order_id . '): ' . $e->getMessage());
+        return 'gagal';
+    }
+}
+
 // -----------------------------------------------------------------------------
 // 5. HANDLER AJAX
 // -----------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     header('Content-Type: application/json; charset=UTF-8');
 
-    // =========================================================================
-    // AKSI A: KONFIRMASI PEMBAYARAN SUKSES (SIMULATOR / MIDTRANS)
-    // =========================================================================
-    if ($_POST['action'] === 'sukses_bayar') {
-        try {
-            $pdo->beginTransaction();
+if ($_POST['action'] === 'sukses_bayar') {
+    $config = require __DIR__ . '/../includes/config.php';
 
-            $stmt_cek = $pdo->prepare("SELECT total FROM pesanan WHERE id_pesanan = :id");
-            $stmt_cek->execute([':id' => $order_id]);
-            $total_bayar_trx = (float)($stmt_cek->fetchColumn() ?: 0);
-
-            $stmt_up = $pdo->prepare("UPDATE pesanan SET status = 'diproses' WHERE id_pesanan = :id");
-            $stmt_up->execute([':id' => $order_id]);
-
-            $stmt_trx = $pdo->prepare("
-                INSERT INTO transaksi (id_transaksi, id_pesanan, total_bayar, metode, terbayar, kembali, kasir_username)
-                VALUES (:id_trx, :id_pesanan, :total_bayar, 'QRIS', :terbayar, 0, NULL)
-                ON CONFLICT (id_pesanan) DO UPDATE
-                SET metode = 'QRIS', total_bayar = EXCLUDED.total_bayar, terbayar = EXCLUDED.terbayar, kembali = 0, kasir_username = NULL
-            ");
-            $stmt_trx->execute([
-                ':id_trx'      => 'TRX-' . strtoupper(substr(uniqid(), -4)),
-                ':id_pesanan'  => $order_id,
-                ':total_bayar' => $total_bayar_trx,
-                ':terbayar'    => $total_bayar_trx,
-            ]);
-
-            $pdo->commit();
-
-            // QRIS yang tampil sudah tidak relevan
-            lupakan_qris_pesanan($order_id);
-
-            echo json_encode(['ok' => true, 'status' => 'success', 'message' => 'Pembayaran QRIS berhasil dikonfirmasi!']);
-            exit;
-        } catch (Exception $e) {
-            $pdo->rollBack();
-            echo json_encode(['ok' => false, 'status' => 'error', 'message' => $e->getMessage()]);
-            exit;
-        }
+    // Simulator HANYA untuk sandbox & pesanan QRIS
+    if (!empty($config['midtrans_is_production']) || !$is_qris) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'message' => 'Simulasi pembayaran tidak tersedia.']);
+        exit;
     }
+
+    $hasil = tandai_lunas_qris($pdo, $order_id);
+
+    if ($hasil === 'lunas' || $hasil === 'sudah_lunas') {
+        echo json_encode(['ok' => true, 'status' => 'success', 'message' => 'Pembayaran QRIS berhasil dikonfirmasi!']);
+    } elseif ($hasil === 'tidak_valid') {
+        echo json_encode(['ok' => false, 'message' => 'Pesanan ini tidak bisa dibayar (mungkin sudah dibatalkan).']);
+    } else {
+        echo json_encode(['ok' => false, 'message' => 'Gagal menyimpan pembayaran. Coba lagi.']);
+    }
+    exit;
+}
 
     // =========================================================================
     // AKSI B: POLLING STATUS LIVE (INTERNAL & MIDTRANS)
@@ -344,35 +384,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         if ($midtrans_id !== '' && $status_pesanan === 'menunggu_pembayaran') {
             $midtrans_status = cek_status_midtrans($midtrans_id);
             if ($midtrans_status === 'settlement' || $midtrans_status === 'capture') {
-                try {
-                    $pdo->beginTransaction();
-
-                    $stmt_cek = $pdo->prepare("SELECT total FROM pesanan WHERE id_pesanan = :id");
-                    $stmt_cek->execute([':id' => $order_id]);
-                    $total_bayar_trx = (float)($stmt_cek->fetchColumn() ?: 0);
-
-                    $stmt_trx = $pdo->prepare("
-                        INSERT INTO transaksi (id_transaksi, id_pesanan, total_bayar, metode, terbayar, kembali, kasir_username)
-                        VALUES (:id_trx, :id_pesanan, :total_bayar, 'QRIS', :terbayar, 0, NULL)
-                        ON CONFLICT (id_pesanan) DO UPDATE
-                        SET metode = 'QRIS', total_bayar = EXCLUDED.total_bayar, terbayar = EXCLUDED.terbayar, kembali = 0, kasir_username = NULL
-                    ");
-                    $stmt_trx->execute([
-                        ':id_trx'      => 'TRX-' . strtoupper(substr(uniqid(), -4)),
-                        ':id_pesanan'  => $order_id,
-                        ':total_bayar' => $total_bayar_trx,
-                        ':terbayar'    => $total_bayar_trx,
-                    ]);
-
-                    $stmt_up = $pdo->prepare("UPDATE pesanan SET status = 'diproses' WHERE id_pesanan = :id");
-                    $stmt_up->execute([':id' => $order_id]);
-
-                    $pdo->commit();
-                    lupakan_qris_pesanan($order_id);
-                } catch (Exception $e) {
-                    $pdo->rollBack();
-                }
-            }
+    tandai_lunas_qris($pdo, $order_id);
+}
         }
 
         // Baca ulang status terkini (bisa saja diubah kasir/dapur)
@@ -504,10 +517,11 @@ $midtrans_client = (string)($qris_data['midtrans_order_id'] ?? '');
     <div class="toast-pay" id="toastPay">✓ Pembayaran berhasil, pesananmu sedang disiapkan.</div>
 
     <script>
-    const orderId         = "<?= e($order_id) ?>;
-    const menuUrl         = "<?= e($url_menu) ?>;
-    const midtransOrderId = "<?= e($midtrans_client) ?>;
-    let stageSekarang     = "<?= e($tahap_awal) ?>";
+    <?php $js_flag = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT; ?>
+    const orderId         = <?= json_encode($order_id, $js_flag) ?>;
+    const menuUrl         = <?= json_encode($url_menu, $js_flag) ?>;
+    const midtransOrderId = <?= json_encode($midtrans_client, $js_flag) ?>;
+    let stageSekarang     = <?= json_encode($tahap_awal, $js_flag) ?>;
 
     // 1. Konfirmasi bayar (simulator sandbox)
     function bayarSekarang() {
@@ -522,7 +536,6 @@ $midtrans_client = (string)($qris_data['midtrans_order_id'] ?? '');
             .then(res => res.json())
             .then(data => {
                 if (data.ok) {
-                    tampilkanToast();
                     pollSekarang();
                 } else {
                     alert('Gagal: ' + (data.message || 'Terjadi kesalahan'));

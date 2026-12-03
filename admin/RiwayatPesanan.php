@@ -31,6 +31,13 @@ $per_page = 10;
 $page = max(1, (int)($_GET['page'] ?? 1));
 
 // Susun klausa WHERE
+// Whitelist nilai filter
+$pilihan_status = ['semua', 'terlayani', 'batal'];
+$pilihan_waktu  = ['hari_ini', 'kemarin', 'minggu_ini', 'bulan_ini', 'semua'];
+if (!in_array($filter_status, $pilihan_status, true)) $filter_status = 'semua';
+if (!in_array($filter_waktu, $pilihan_waktu, true))   $filter_waktu  = 'hari_ini';
+
+// Susun klausa WHERE
 $sql_where = " WHERE 1=1";
 $params = [];
 
@@ -40,6 +47,37 @@ if ($filter_status === 'terlayani') {
     $sql_where .= " AND LOWER(p.status) = 'batal'";
 } else {
     $sql_where .= " AND LOWER(p.status) IN ('selesai', 'batal')";
+}
+
+// Rentang waktu [mulai, akhir) dalam zona waktu kafe
+$tz       = new DateTimeZone('Asia/Jakarta');
+$hari_ini = new DateTimeImmutable('today', $tz);   // 00:00:00 hari ini
+$mulai = $akhir = null;
+
+switch ($filter_waktu) {
+    case 'hari_ini':
+        $mulai = $hari_ini;
+        $akhir = $hari_ini->modify('+1 day');
+        break;
+    case 'kemarin':
+        $mulai = $hari_ini->modify('-1 day');
+        $akhir = $hari_ini;
+        break;
+    case 'minggu_ini': // Senin s.d. Minggu
+        $mulai = $hari_ini->modify('monday this week');
+        $akhir = $mulai->modify('+7 days');
+        break;
+    case 'bulan_ini':
+        $mulai = $hari_ini->modify('first day of this month');
+        $akhir = $mulai->modify('first day of next month');
+        break;
+    // 'semua' -> tanpa batas waktu
+}
+
+if ($mulai !== null) {
+    $sql_where .= " AND p.waktu_pesan >= :mulai AND p.waktu_pesan < :akhir";
+    $params[':mulai'] = $mulai->format('Y-m-d H:i:s');
+    $params[':akhir'] = $akhir->format('Y-m-d H:i:s');
 }
 
 // Hitung total baris untuk pagination
