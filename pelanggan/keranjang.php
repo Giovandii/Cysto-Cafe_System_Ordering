@@ -44,7 +44,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $item_key = trim($_POST['item_key'] ?? '');
 
     if ($_POST['action'] === 'tambah' && isset($_SESSION['keranjang'][$item_key])) {
-        $_SESSION['keranjang'][$item_key]['jumlah'] += 1;
+        // Tambah hanya jika total menu ini di keranjang masih di bawah stok
+        $id_menu = (int)$_SESSION['keranjang'][$item_key]['id_menu'];
+        $stok    = ambil_stok_menu($pdo, [$id_menu])[$id_menu] ?? 0;
+        $sudah   = qty_menu_di_keranjang($_SESSION['keranjang'], $id_menu);
+
+        if ($sudah + 1 <= $stok) {
+            $_SESSION['keranjang'][$item_key]['jumlah'] += 1;
+        } else {
+            $_SESSION['pesan_stok'] = ['Stok ' . $_SESSION['keranjang'][$item_key]['nama'] . ' hanya ' . $stok . ' porsi.'];
+        }
     } elseif ($_POST['action'] === 'kurang' && isset($_SESSION['keranjang'][$item_key])) {
         if ($_SESSION['keranjang'][$item_key]['jumlah'] > 1) {
             $_SESSION['keranjang'][$item_key]['jumlah'] -= 1;
@@ -57,6 +66,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
     header('Location: keranjang.php');
     exit;
+}
+
+// Sesuaikan keranjang dengan stok terkini & siapkan pesan untuk pelanggan
+$pesan_stok = array_merge($_SESSION['pesan_stok'] ?? [], sesuaikan_keranjang_dengan_stok($pdo));
+unset($_SESSION['pesan_stok']);
+
+$stok_keranjang = ambil_stok_menu($pdo, array_column($_SESSION['keranjang'], 'id_menu'));
+$qty_per_menu   = [];
+foreach ($_SESSION['keranjang'] as $it) {
+    $mid = (int)$it['id_menu'];
+    $qty_per_menu[$mid] = ($qty_per_menu[$mid] ?? 0) + (int)$it['jumlah'];
 }
 
 // 4. Hitung Total Bayar
@@ -109,6 +129,13 @@ foreach ($_SESSION['keranjang'] as $item) {
             <span>Kembali ke Menu</span>
         </a>
 
+        <!-- Pemberitahuan penyesuaian stok -->
+        <?php foreach ($pesan_stok as $ps): ?>
+            <div style="background:#FFF3CD; color:#856404; padding:10px 14px; border-radius:10px; font-size:13px; margin-bottom:10px;">
+                <?= e($ps) ?>
+            </div>
+        <?php endforeach; ?>
+
         <!-- Daftar Item yang Dipilih -->
         <main class="cart-list">
             <?php if (empty($_SESSION['keranjang'])): ?>
@@ -118,6 +145,7 @@ foreach ($_SESSION['keranjang'] as $item) {
                 </div>
             <?php else: ?>
                 <?php foreach ($_SESSION['keranjang'] as $item_key => $item): ?>
+                    <?php $penuh = ($qty_per_menu[(int)$item['id_menu']] ?? 0) >= ($stok_keranjang[(int)$item['id_menu']] ?? 0); ?>
                     <article class="cart-card">
                         <img src="../assets/images/menu/<?= e($item['gambar']) ?>" 
                              onerror="this.onerror=null; this.src='../assets/images/coffee-icon.svg';" 
@@ -144,7 +172,8 @@ foreach ($_SESSION['keranjang'] as $item) {
                                 <form method="POST" style="margin:0;">
                                     <input type="hidden" name="item_key" value="<?= e($item_key) ?>">
                                     <input type="hidden" name="action" value="tambah">
-                                    <button type="submit" class="btn-qty">+</button>
+                                    <button type="submit" class="btn-qty"
+                                        <?= $penuh ? 'disabled title="Stok maksimal" style="opacity:.4; cursor:not-allowed;"' : '' ?>>+</button>
                                 </form>
                             </div>
                         </div>

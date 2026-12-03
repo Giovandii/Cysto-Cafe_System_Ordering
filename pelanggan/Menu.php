@@ -35,15 +35,41 @@ $nomor_meja = $_SESSION['nomor_meja'] ?? $_SESSION['id_meja'];
 
 // 2. TANGKAP REQUEST TAMBAH KERANJANG DENGAN CATATAN (AJAX)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'tambah_keranjang') {
-    $id      = (int)$_POST['id_menu'];
-    $nama    = $_POST['nama'];
-    $harga   = (float)$_POST['harga'];
-    $gambar  = $_POST['gambar'] ?? 'default-menu.png';
+    header('Content-Type: application/json');
+
+    $id      = (int)($_POST['id_menu'] ?? 0);
     $catatan = trim($_POST['catatan'] ?? '');
     $jumlah  = max(1, (int)($_POST['jumlah'] ?? 1));
 
+    // Data menu diambil dari database, BUKAN dari browser (nama/harga bisa dimanipulasi)
+    $stmt_m = $pdo->prepare("SELECT id_menu, nama, harga, gambar, stok FROM menu WHERE id_menu = :id");
+    $stmt_m->execute([':id' => $id]);
+    $menu = $stmt_m->fetch(PDO::FETCH_ASSOC);
+
+    if (!$menu) {
+        echo json_encode(['status' => 'error', 'message' => 'Menu tidak ditemukan.']);
+        exit;
+    }
+
     if (!isset($_SESSION['keranjang'])) {
         $_SESSION['keranjang'] = [];
+    }
+
+    // Cek stok terhadap total menu ini di keranjang (semua varian catatan)
+    $stok  = max(0, (int)$menu['stok']);
+    $sudah = qty_menu_di_keranjang($_SESSION['keranjang'], $id);
+
+    if ($sudah + $jumlah > $stok) {
+        echo json_encode([
+            'status'     => 'error',
+            'message'    => $stok <= 0
+                ? 'Maaf, ' . $menu['nama'] . ' sudah habis.'
+                : 'Stok ' . $menu['nama'] . ' hanya ' . $stok . ' porsi dan semuanya sudah ada di keranjangmu.',
+            'item_id'    => $id,
+            'item_count' => $sudah,
+            'stok'       => $stok,
+        ]);
+        exit;
     }
 
     // Kunci unik berdasarkan ID Menu + Catatan Khusus
@@ -55,10 +81,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $_SESSION['keranjang'][$item_key] = [
             'key'      => $item_key,
             'id_menu'  => $id,
-            'nama'     => $nama,
-            'harga'    => $harga,
+            'nama'     => $menu['nama'],
+            'harga'    => (float)$menu['harga'],
             'jumlah'   => $jumlah,
-            'gambar'   => $gambar,
+            'gambar'   => $menu['gambar'] ?: 'default-menu.png',
             'catatan'  => $catatan
         ];
     }
@@ -71,21 +97,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $total_harga += ($item['harga'] * $item['jumlah']);
     }
 
-    // ✅ TAMBAHAN: hitung kuantitas menu ini di keranjang
-    $menu_item_count = 0;
-    foreach ($_SESSION['keranjang'] as $item) {
-        if ((int)$item['id_menu'] === $id) {
-            $menu_item_count += (int)$item['jumlah'];
-        }
-    }
-
-    header('Content-Type: application/json');
     echo json_encode([
         'status'       => 'success',
         'total_item'   => $total_item,
         'total_format' => 'Rp. ' . number_format($total_harga, 0, ',', '.'),
-        'item_id'      => $id,          // ✅ TAMBAHAN
-        'item_count'   => $menu_item_count  // ✅ TAMBAHAN
+        'item_id'      => $id,
+        'item_count'   => $sudah + $jumlah,
+        'stok'         => $stok
     ]);
     exit;
 }
@@ -715,7 +733,9 @@ try {
     $qty_terpesan = $menu_qty[$m['id_menu']] ?? 0;
 ?>
                     <article class="menu-card <?= $is_habis ? 'out-of-stock' : ($qty_terpesan > 0 ? 'is-ordered' : '') ?>"
-                             id="card-menu-<?= $m['id_menu'] ?>">
+                             id="card-menu-<?= $m['id_menu'] ?>"
+                             data-stok="<?= (int)($m['stok'] ?? 0) ?>"
+                             data-qty="<?= (int)$qty_terpesan ?>">
 
                         <?php if ($is_habis): ?>
                             <span class="badge-habis">HABIS</span>
@@ -826,6 +846,17 @@ try {
     let activeItem = null;
 
     function bukaModalCatatan(id, nama, harga, gambar, kategori) {
+        // Cegah membuka popup kalau jumlah di keranjang sudah sama dengan stok
+        const kartu = document.getElementById('card-menu-' + id);
+        if (kartu) {
+            const stok = parseInt(kartu.dataset.stok, 10) || 0;
+            const qty  = parseInt(kartu.dataset.qty, 10) || 0;
+            if (qty >= stok) {
+                alert('Stok ' + nama + ' hanya ' + stok + ' porsi dan semuanya sudah ada di keranjangmu.');
+                return;
+            }
+        }
+
         activeItem = { id, nama, harga, gambar, kategori };
         document.getElementById('modalNama').innerText = nama;
         document.getElementById('modalHarga').innerText = 'Rp. ' + harga.toLocaleString('id-ID');
@@ -950,12 +981,24 @@ try {
         })
         .then(response => response.json())
         .then(data => {
+            const card = document.getElementById('card-menu-' + data.item_id);
+
+            // Ditolak server karena stok tidak cukup
+            if (data.status !== 'success') {
+                if (card && data.stok !== undefined) {
+                    card.dataset.stok = data.stok;
+                    card.dataset.qty  = data.item_count;
+                }
+                tutupModalCatatan();
+                alert(data.message || 'Gagal menambahkan item.');
+                return;
+            }
+
             document.getElementById('cartCount').innerText = data.total_item;
             document.getElementById('cartTotal').innerText = 'Total : ' + data.total_format;
 
             // ✅ Update badge GoFood
             const badge = document.getElementById('badge-menu-' + data.item_id);
-            const card  = document.getElementById('card-menu-' + data.item_id);
 
             if (badge) {
                 badge.innerText = data.item_count + 'x';
@@ -963,7 +1006,11 @@ try {
                 badge.style.transform = 'scale(1.35)';
                 setTimeout(() => { badge.style.transform = 'scale(1)'; }, 180);
             }
-            if (card) card.classList.add('is-ordered');
+            if (card) {
+                card.classList.add('is-ordered');
+                card.dataset.qty  = data.item_count;
+                card.dataset.stok = data.stok;
+            }
 
             tutupModalCatatan();
 
