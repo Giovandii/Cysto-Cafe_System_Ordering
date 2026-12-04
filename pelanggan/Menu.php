@@ -388,6 +388,8 @@ try {
             color: #8C7D70;
             margin: 2px 0 4px 0;
             line-height: 1.4;
+            max-height: 2.8em;      /* maksimal 2 baris; dipotong oleh ringkasDeskripsi() */
+            overflow: hidden;
         }
 
         .card-price {
@@ -585,6 +587,13 @@ try {
             object-fit: cover;
         }
 
+        .modal-desc {
+            font-size: 12px;
+            color: #8C7D70;
+            line-height: 1.4;
+            margin: 0 0 4px 0;
+        }
+
         .note-input {
             width: 100%;
             border: 1.5px solid var(--color-border);
@@ -735,7 +744,8 @@ try {
                     <article class="menu-card <?= $is_habis ? 'out-of-stock' : ($qty_terpesan > 0 ? 'is-ordered' : '') ?>"
                              id="card-menu-<?= $m['id_menu'] ?>"
                              data-stok="<?= (int)($m['stok'] ?? 0) ?>"
-                             data-qty="<?= (int)$qty_terpesan ?>">
+                             data-qty="<?= (int)$qty_terpesan ?>"
+                             data-deskripsi="<?= e(trim($m['deskripsi'] ?? '')) ?>">
 
                         <?php if ($is_habis): ?>
                             <span class="badge-habis">HABIS</span>
@@ -760,7 +770,7 @@ try {
                         <div class="card-body">
                             <div class="card-info">
                                 <h3 class="card-title"><?= e($m['nama']) ?></h3>
-                                <p class="card-desc"><?= e($deskripsi) ?></p>
+                                <p class="card-desc" data-full="<?= e($deskripsi) ?>"><?= e($deskripsi) ?></p>
                                 <p class="card-price">
                                     Rp. <?= number_format($m['harga'], 0, ',', '.') ?>
                                     <?php if ($is_habis): ?>
@@ -823,6 +833,7 @@ try {
                 <img src="" id="modalImg" class="modal-thumb" onerror="this.onerror=null; this.src='../assets/images/coffee-icon.svg';">
                 <div>
                     <h4 id="modalNama" style="font-size: 14.5px; color: #382519; margin-bottom: 2px;"></h4>
+                    <p id="modalDeskripsi" class="modal-desc" style="display: none;"></p>
                     <p id="modalHarga" style="font-size: 13px; color: #5C4033; font-weight: bold;"></p>
                 </div>
             </div>
@@ -843,6 +854,35 @@ try {
     </div>
 
     <script>
+    // Deskripsi di kartu dibatasi 2 baris. Kalau lebih panjang, dipotong dan diakhiri "..".
+    function ringkasDeskripsi() {
+        document.querySelectorAll('.card-desc[data-full]').forEach(function (p) {
+            const full = p.dataset.full;
+            p.textContent = full;
+            const batas = parseFloat(getComputedStyle(p).lineHeight) * 2 + 1;
+            if (p.scrollHeight <= batas) return;           // muat dalam 2 baris
+
+            let lo = 0, hi = full.length;
+            while (lo < hi) {
+                const mid = Math.ceil((lo + hi) / 2);
+                p.textContent = full.slice(0, mid).trimEnd() + '..';
+                if (p.scrollHeight <= batas) lo = mid; else hi = mid - 1;
+            }
+            let potong = full.slice(0, lo);
+            const spasi = potong.lastIndexOf(' ');
+            if (spasi > lo - 12 && spasi > 0) potong = potong.slice(0, spasi);   // jangan memotong di tengah kata
+            p.textContent = potong.trimEnd() + '..';
+        });
+    }
+    ringkasDeskripsi();
+    window.addEventListener('load', ringkasDeskripsi);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ringkasDeskripsi);
+    let timerResize;
+    window.addEventListener('resize', function () {
+        clearTimeout(timerResize);
+        timerResize = setTimeout(ringkasDeskripsi, 150);
+    });
+
     let activeItem = null;
 
     function bukaModalCatatan(id, nama, harga, gambar, kategori) {
@@ -861,6 +901,12 @@ try {
         document.getElementById('modalNama').innerText = nama;
         document.getElementById('modalHarga').innerText = 'Rp. ' + harga.toLocaleString('id-ID');
         document.getElementById('modalImg').src = '../assets/images/menu/' + gambar;
+
+        // Deskripsi lengkap tampil di bawah nama menu
+        const deskModal = document.getElementById('modalDeskripsi');
+        const teksDesk = kartu ? (kartu.dataset.deskripsi || '') : '';
+        deskModal.textContent = teksDesk;
+        deskModal.style.display = teksDesk ? 'block' : 'none';
         document.getElementById('modalNote').value = '';
 
         const container = document.getElementById('modalCheckboxOptions');

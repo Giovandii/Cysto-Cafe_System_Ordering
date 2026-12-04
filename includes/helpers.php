@@ -83,7 +83,7 @@ function buat_midtrans_qris($order_id, $gross_amount)
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_TIMEOUT, 20);
     $res = curl_exec($ch);
-    curl_close($ch);
+    //curl_close($ch);
 
     $json = json_decode($res, true);
     if (!empty($json['actions'][0]['url'])) {
@@ -168,7 +168,7 @@ function cek_status_midtrans($midtrans_order_id)
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_TIMEOUT, 15);
     $res = curl_exec($ch);
-    curl_close($ch);
+    //curl_close($ch);
 
     $json = json_decode($res, true);
     return $json['transaction_status'] ?? 'pending';
