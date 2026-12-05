@@ -24,7 +24,8 @@ if (isset($_GET['meja'])) {
 // Proteksi Meja
 if (empty($_SESSION['id_meja'])) {
     die("
-    <div style='font-family: serif; text-align: center; padding: 70px 20px; background-color: #F7F4EE; min-height: 100vh;'>
+    <link href='https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap' rel='stylesheet'>
+    <div style='font-family: Poppins, sans-serif; text-align: center; padding: 70px 20px; background-color: #F7F4EE; min-height: 100vh;'>
         <h2 style='color: #5C4033;'>Akses Ditolak</h2>
         <p style='color: #7A6252; margin-top: 8px;'>Silakan scan QR Code yang ada di meja kafe untuk mulai memesan!</p>
     </div>
@@ -164,8 +165,8 @@ try {
             --color-primary-dark: #432E24;
             --color-text-title: #382519;
             --color-border: #C8B8A6;
-            --font-heading: 'Poppins', sans-serif;
-            --font-main: 'Inter', sans-serif;
+            --font-heading: Poppins, sans-serif;
+            --font-main: Poppins, sans-serif;
         }
 
         /* PENGATURAN DASAR HALAMAN */
@@ -181,7 +182,7 @@ try {
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            font-family: var(--font-main);
+            font-family: Poppins, sans-serif;
         }
 
         /* TAMPILAN UTAMA HALAMAN MENU */
@@ -220,7 +221,7 @@ try {
             font-weight: 700;
             color: var(--color-primary);
             letter-spacing: 0.5px;
-            font-family: var(--font-heading);
+            font-family: Poppins, sans-serif;
         }
 
         .table-pill {
@@ -380,7 +381,7 @@ try {
             color: var(--color-text-title);
             margin-bottom: 4px;
             line-height: 1.25;
-            font-family: var(--font-heading);
+            font-family: Poppins, sans-serif;
         }
 
         .card-desc {
@@ -559,7 +560,7 @@ try {
             font-size: 17px;
             font-weight: 700;
             color: var(--color-text-title);
-            font-family: var(--font-heading);
+            font-family: Poppins, sans-serif;
         }
 
         .btn-close-modal {
@@ -674,8 +675,11 @@ try {
         }
 
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/font.css">
 </head>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <body>
 
     <div class="mobile-container">

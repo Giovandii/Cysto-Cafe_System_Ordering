@@ -7,8 +7,8 @@
             --color-primary-dark: #432E24;
             --color-text-title: #382519;
             --color-border: #C8B8A6;
-            --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
-            --font-main: 'Inter', 'Poppins', -apple-system, sans-serif;
+            --font-serif: Poppins, sans-serif;
+            --font-main: Poppins, sans-serif;
         }
 
         * {
@@ -23,9 +23,9 @@
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            font-family: var(--font-serif);
+            font-family: Poppins, sans-serif;
             /* Ubah font utama menjadi Sans-serif */
-            font-family: var(--font-main);
+            font-family: Poppins, sans-serif;
         }
 
         /* Container Tampilan Ponsel */
@@ -65,7 +65,7 @@
             color: var(--color-primary);
             letter-spacing: 0.5px;
             /* Tambahkan baris ini */
-            font-family: var(--font-serif);
+            font-family: Poppins, sans-serif;
         }
 
         .table-pill {
@@ -298,7 +298,7 @@
             --color-primary-dark: #432E24;
             --color-text-title: #382519;
             --color-border: #C8B8A6;
-            --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            --font-serif: Poppins, sans-serif;
         }
 
         * {
@@ -313,7 +313,7 @@
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            font-family: var(--font-serif);
+            font-family: Poppins, sans-serif;
         }
 
         .mobile-container {
@@ -796,5 +796,5 @@
     padding: 10px 22px;
     border-radius: 12px;
     margin: 16px 0;
-    font-family: monospace;
+    font-family: Poppins, sans-serif;
 }

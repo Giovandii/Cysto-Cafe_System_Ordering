@@ -12,7 +12,7 @@ dialog.pop-detail {
     overflow: auto;
     background: #E9E5E0;
     color: #4A3426;
-    font-family: var(--font-main, inherit);
+    font-family: Poppins, sans-serif;
     box-shadow: 0 14px 44px rgba(40, 25, 15, .4);
 }
 dialog.pop-detail::backdrop { background: rgba(40, 25, 15, .5); }

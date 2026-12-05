@@ -1,0 +1,16 @@
+/* =========================================================
+   FONT GLOBAL - seluruh web memakai Poppins
+   File ini di-link paling akhir di setiap halaman.
+   ========================================================= */
+:root {
+    --font-main: 'Poppins', sans-serif;
+    --font-serif: 'Poppins', sans-serif;
+    --font-heading: 'Poppins', sans-serif;
+}
+
+html, body,
+*, *::before, *::after,
+input, button, select, textarea, option, optgroup,
+table, th, td, code, pre, kbd, samp {
+    font-family: 'Poppins', sans-serif !important;
+}

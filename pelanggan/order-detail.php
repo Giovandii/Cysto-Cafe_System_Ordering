@@ -39,7 +39,8 @@ if ($order_id === '') {
         exit;
     }
     die("
-    <div style='font-family: serif; text-align: center; padding: 70px 20px; background-color: #F7F4EE; min-height: 100vh;'>
+    <link href='https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap' rel='stylesheet'>
+    <div style='font-family: Poppins, sans-serif; text-align: center; padding: 70px 20px; background-color: #F7F4EE; min-height: 100vh;'>
         <h2 style='color: #5C4033;'>Pesanan Tidak Ditemukan</h2>
         <p style='color: #7A6252; margin-top: 8px;'>Silakan lakukan pemesanan kembali dari menu kafe.</p>
         <a href='Menu.php' style='display:inline-block; margin-top:15px; color:#5C4033; font-weight:bold;'>Kembali ke Menu</a>
@@ -471,6 +472,10 @@ $midtrans_client = (string)($qris_data['midtrans_order_id'] ?? '');
     <link rel="stylesheet" href="../assets/css/menuPelanggan.css">
     <link rel="stylesheet" href="../assets/css/pembayaran.css">
     <link rel="stylesheet" href="../assets/css/status-pesanan.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/font.css">
 </head>
 <body>
 

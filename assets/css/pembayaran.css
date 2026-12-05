@@ -50,7 +50,7 @@
     font-weight: 800;
     color: var(--color-primary);
     letter-spacing: 2px;
-    font-family: monospace;
+    font-family: Poppins, sans-serif;
     background: #FAF5F0;
     border: 2px dashed var(--color-primary);
     padding: 12px 20px;

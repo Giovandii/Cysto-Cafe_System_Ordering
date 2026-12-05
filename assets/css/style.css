@@ -13,9 +13,9 @@
     --color-card-sub: #9A8B80;
     --color-border: #CFC5B8;
     --color-input-border: #B5A599;
-    --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-serif: Poppins, sans-serif;
     /* Tambahkan variabel font baru */
-    --font-main: 'Inter', 'Poppins', -apple-system, sans-serif;
+    --font-main: Poppins, sans-serif;
 }
 
 * {
@@ -30,9 +30,9 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-family: var(--font-serif);
+    font-family: Poppins, sans-serif;
     /* Ubah font utama */
-    font-family: var(--font-main);
+    font-family: Poppins, sans-serif;
 }
 
 /* Container Frame Ponsel */
@@ -81,7 +81,7 @@ body {
     margin-bottom: 8px;
     text-align: center;
     /* Tambahkan baris ini */
-    font-family: var(--font-serif);
+    font-family: Poppins, sans-serif;
 }
 
 .main-subtitle {
@@ -152,8 +152,8 @@ body {
     border-radius: 14px;
     background-color: transparent;
     padding: 0 16px 0 48px;
-    /* font-family: var(--font-serif); */
-    font-family: var(--font-main);
+    /* font-family: Poppins, sans-serif; */
+    font-family: Poppins, sans-serif;
     font-size: 14px;
     color: var(--color-card-title);
     outline: none;
@@ -162,7 +162,7 @@ body {
 
 .form-input::placeholder {
     color: var(--color-card-sub);
-    font-family: var(--font-main);
+    font-family: Poppins, sans-serif;
 }
 
 .form-input:focus {
@@ -183,7 +183,7 @@ body {
     border-radius: 14px;
     background-color: transparent;
     padding: 0 44px 0 20px;
-    font-family: var(--font-serif);
+    font-family: Poppins, sans-serif;
     font-size: 14px;
     color: var(--color-card-sub);
     outline: none;
@@ -216,7 +216,7 @@ body {
     color: #FFFFFF;
     border: none;
     border-radius: 14px;
-    font-family: var(--font-serif);
+    font-family: Poppins, sans-serif;
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
@@ -343,7 +343,7 @@ svg {
     border: 1px solid #634533;
     border-radius: 6px;
     padding: 7px 0;
-    font-family: var(--font-serif);
+    font-family: Poppins, sans-serif;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
