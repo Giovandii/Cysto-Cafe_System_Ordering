@@ -32,7 +32,7 @@ $page = max(1, (int)($_GET['page'] ?? 1));
 
 // Susun klausa WHERE
 // Whitelist nilai filter
-$pilihan_status = ['semua', 'terlayani', 'batal'];
+$pilihan_status = ['semua', 'terlayani'];
 $pilihan_waktu  = ['hari_ini', 'kemarin', 'minggu_ini', 'bulan_ini', 'semua'];
 if (!in_array($filter_status, $pilihan_status, true)) $filter_status = 'semua';
 if (!in_array($filter_waktu, $pilihan_waktu, true))   $filter_waktu  = 'hari_ini';
@@ -43,10 +43,6 @@ $params = [];
 
 if ($filter_status === 'terlayani') {
     $sql_where .= " AND LOWER(p.status) = 'selesai'";
-} elseif ($filter_status === 'batal') {
-    $sql_where .= " AND LOWER(p.status) = 'batal'";
-} else {
-    $sql_where .= " AND LOWER(p.status) IN ('selesai', 'batal')";
 }
 
 // Rentang waktu [mulai, akhir) dalam zona waktu kafe
@@ -172,7 +168,6 @@ $history_orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="status-tab-group">
                         <a href="?status=semua&waktu=<?= e($filter_waktu) ?>" class="btn-tab <?= $filter_status === 'semua' ? 'active' : '' ?>">Semua</a>
                         <a href="?status=terlayani&waktu=<?= e($filter_waktu) ?>" class="btn-tab <?= $filter_status === 'terlayani' ? 'active' : '' ?>">Terlayani</a>
-                        <a href="?status=batal&waktu=<?= e($filter_waktu) ?>" class="btn-tab <?= $filter_status === 'batal' ? 'active' : '' ?>">Batal</a>
                     </div>
                 </div>
 

@@ -34,18 +34,31 @@ if (($_GET['fragment'] ?? '') === '1') {
     exit;
 }
 
-$search_query = $_GET['q'] ?? '';
-$search_by = $_GET['by'] ?? 'id';
-$filter_waktu = $_GET['waktu'] ?? 'hari ini';
+$search_query = trim($_GET['q'] ?? '');
 
-$where_sql = $is_dapur ? "WHERE LOWER(p.status) = 'diproses'" : "WHERE LOWER(p.status) IN ('menunggu_pembayaran', 'menunggu', 'diproses')";
+$where_sql = $is_dapur
+    ? "WHERE LOWER(p.status) = 'diproses'"
+    : "WHERE LOWER(p.status) IN ('menunggu_pembayaran', 'menunggu', 'diproses')";
+
+$params = [];
+
+if ($search_query !== '') {
+    $where_sql .= " AND (p.id_pesanan ILIKE :search_id OR CAST(p.id_meja AS TEXT) ILIKE :search_meja)";
+
+    $params[':search_id'] = '%' . $search_query . '%';
+    $params[':search_meja'] = '%' . str_ireplace('meja', '', $search_query) . '%';
+}
 $order_dir = $is_dapur ? "ASC" : "DESC";
 
 $per_page = 10;
 $page = max(1, (int)($_GET['page'] ?? 1));
 
 // Hitung total baris untuk pagination
-$total_rows = (int)$pdo->query("SELECT COUNT(*) FROM pesanan p {$where_sql}")->fetchColumn();
+$stmt_count = $pdo->prepare(
+    "SELECT COUNT(*) FROM pesanan p {$where_sql}"
+);
+$stmt_count->execute($params);
+$total_rows = (int)$stmt_count->fetchColumn();
 $total_pages = max(1, (int)ceil($total_rows / $per_page));
 $page = min($page, $total_pages);
 $offset = ($page - 1) * $per_page;
@@ -72,7 +85,8 @@ $sql = "
     ORDER BY p.waktu_pesan {$order_dir}
     LIMIT " . (int)$per_page . " OFFSET " . (int)$offset;
 
-$stmt = $pdo->query($sql);
+$stmt = $pdo->prepare($sql);
+$stmt->execute($params);
 $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // 4. Pesanan yang dipilih (baris disorot). Popup terbuka otomatis kalau ada ?order_id=
@@ -116,17 +130,18 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                 <?php endif; ?>
 
                 <!-- Filter & Search Bar -->
-                <div class="filter-bar">
+                <form method="GET" class="filter-bar">
                     <div class="search-group">
                         <div class="search-input-box">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
-                            <input type="text" placeholder="Cari pesanan (ID/meja/nama)">
+                            <input type="text" name="q" placeholder="Cari pesanan (ID/meja)" value="<?= e($search_query) ?>">
+                            <button type="submit" class="btn-action">Cari</button>
                         </div>
                     </div>
-                </div>
+                </form>
 
                 <!-- TABEL PESANAN (DINAMIS DARI DATABASE) -->
                 <div class="table-responsive">
@@ -168,7 +183,7 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                                         <td><span class="badge <?= $badge_class ?>"><?= $status_label ?></span></td>
                                         <td class="action-btns">
                                             <!-- Detail membuka popup (isi dimuat oleh popup_detail.js) -->
-                                            <a href="?order_id=<?= urlencode($o['id_pesanan']) ?>&page=<?= $page ?>"
+                                            <a href="?<?= e(http_build_query(['order_id' => $o['id_pesanan'],'page' => $page, 'q' => $search_query])) ?>"
                                                data-detail="<?= e($o['id_pesanan']) ?>"
                                                class="btn-action btn-detail" style="text-decoration:none;">Detail</a>
                                         </td>
@@ -187,7 +202,7 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                         </span>
                         <nav class="pagination">
                             <?php if ($page > 1): ?>
-                                <a class="page-btn" href="?page=<?= $page - 1 ?>">&lsaquo; Sebelumnya</a>
+                                <a class="page-btn"  href="?<?= e(http_build_query(['q' => $search_query, 'page' => $page - 1])) ?>">&lsaquo; Sebelumnya</a>
                             <?php else: ?>
                                 <span class="page-btn is-disabled">&lsaquo; Sebelumnya</span>
                             <?php endif; ?>
@@ -198,14 +213,14 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                                 <?php elseif ($h === $page): ?>
                                     <span class="page-btn active"><?= $h ?></span>
                                 <?php else: ?>
-                                    <a class="page-btn" href="?page=<?= $h ?>"><?= $h ?></a>
+                                    <a class="page-btn" href="?<?= e(http_build_query(['q' => $search_query, 'page' => $h])) ?>"><?= $h ?></a>
                                 <?php endif; ?>
                             <?php endforeach; ?>
 
                             <?php if ($page < $total_pages): ?>
-                                <a class="page-btn" href="?page=<?= $page + 1 ?>">Berikutnya &rsaquo;</a>
+                                <a class="page-btn"  href="?<?= e(http_build_query(['q' => $search_query, 'page' => $page + 1])) ?>">Berikutnya &rsaquo;</a>
                             <?php else: ?>
-                                <span class="page-btn is-disabled">Berikutnya &rsaquo;</span>
+                                <span class="page-btn is-disabled">&rsaquo; Berikutnya</span>
                             <?php endif; ?>
                         </nav>
                     </div>
