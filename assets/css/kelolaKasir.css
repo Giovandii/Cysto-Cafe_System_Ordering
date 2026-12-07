@@ -405,17 +405,21 @@ body.kelola-kasir-body {
     color: #5b3d2e;
 }
 
-.kk-btn-edit:hover {
-    background: #efe6df;
-}
-
 .kk-btn-del {
     border: 1px solid #e35b54;
     color: #d94b45;
 }
 
+.kk-btn-edit:hover {
+    background: #5A3D2D;
+    color: #FFFFFF;
+    border-color: #5A3D2D;
+}
+
 .kk-btn-del:hover {
-    background: #f5dcda;
+    background: #BA5D4F;
+    color: #FFFFFF;
+    border-color: #BA5D4F;
 }
 
 .kk-btn:focus-visible,

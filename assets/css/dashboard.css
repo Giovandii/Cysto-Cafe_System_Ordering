@@ -494,3 +494,23 @@ body.dashboard-body {
     font-size: 13px;
     color: #A8988C;
 }
+
+/* Efek Hover Tabel Pesanan */
+.order-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.order-table tbody tr:hover {
+    background-color: #F8F2EA;
+}
+
+/* Efek Hover Tombol Aksi */
+.btn-action {
+    transition: all 0.2s ease;
+}
+
+.btn-action:hover {
+    background-color: #5A3D2D;
+    color: #FFFFFF;
+    border-color: #5A3D2D;
+}
