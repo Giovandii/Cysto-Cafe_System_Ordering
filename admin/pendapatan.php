@@ -3,7 +3,7 @@ session_start();
 
 // Proteksi Login Khusus Admin
 if (!isset($_SESSION['user_id']) || strtolower($_SESSION['role'] ?? '') !== 'admin') {
-    header('Location: Login.php?role=admin');
+    header('Location: login.php?role=admin');
     exit;
 }
 
@@ -20,15 +20,22 @@ if (!in_array($periode, $allowed_periode, true)) {
     $periode = 'hari_ini';
 }
 
-// Susun klausa filter waktu PostgreSQL
-$where_waktu = "DATE(t.waktu_transaksi) = CURRENT_DATE";
+// Rentang waktu [mulai, akhir) dalam zona waktu kafe (selaras dengan RiwayatPesanan.php)
+$tz       = new DateTimeZone('Asia/Jakarta');
+$hari_ini = new DateTimeImmutable('today', $tz);
+
 if ($periode === 'mingguan') {
-    $where_waktu = "t.waktu_transaksi >= DATE_TRUNC('week', CURRENT_DATE)";
+    $mulai = $hari_ini->modify('monday this week');
+    $akhir = $mulai->modify('+7 days');
 } elseif ($periode === 'bulanan') {
-    $where_waktu = "DATE_TRUNC('month', t.waktu_transaksi) = DATE_TRUNC('month', CURRENT_DATE)";
+    $mulai = $hari_ini->modify('first day of this month');
+    $akhir = $mulai->modify('first day of next month');
+} else {
+    $mulai = $hari_ini;
+    $akhir = $hari_ini->modify('+1 day');
 }
 
-// Query Rekapitulasi Pendapatan & Jumlah Transaksi dari Tabel transaksi
+// Query Rekapitulasi Pendapatan & Jumlah Transaksi (hanya pesanan berstatus selesai)
 $total_pendapatan = 0;
 $total_transaksi  = 0;
 $pendapatan_qris  = 0;
@@ -37,16 +44,21 @@ $pendapatan_tunai = 0;
 try {
     $sql = "
         SELECT 
-            COALESCE(SUM(t.total_bayar), 0) AS total_pendapatan,
-            COUNT(t.id_transaksi) AS total_transaksi,
-            COALESCE(SUM(CASE WHEN UPPER(t.metode) = 'QRIS' THEN t.total_bayar ELSE 0 END), 0) AS total_qris,
-            COALESCE(SUM(CASE WHEN UPPER(t.metode) IN ('CASH', 'TUNAI') THEN t.total_bayar ELSE 0 END), 0) AS total_tunai
-        FROM transaksi t
-        LEFT JOIN pesanan p ON t.id_pesanan = p.id_pesanan
-        WHERE {$where_waktu}
+            COALESCE(SUM(p.total), 0) AS total_pendapatan,
+            COUNT(p.id_pesanan) AS total_transaksi,
+            COALESCE(SUM(CASE WHEN UPPER(TRIM(COALESCE(t.metode, ''))) = 'QRIS' THEN p.total ELSE 0 END), 0) AS total_qris,
+            COALESCE(SUM(CASE WHEN UPPER(TRIM(COALESCE(t.metode, ''))) <> 'QRIS' THEN p.total ELSE 0 END), 0) AS total_tunai
+        FROM pesanan p
+        LEFT JOIN transaksi t ON p.id_pesanan = t.id_pesanan
+        WHERE p.waktu_pesan >= :mulai
+          AND p.waktu_pesan < :akhir
           AND LOWER(p.status) = 'selesai'
     ";
-    $stmt = $pdo->query($sql);
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        ':mulai' => $mulai->format('Y-m-d H:i:s'),
+        ':akhir' => $akhir->format('Y-m-d H:i:s'),
+    ]);
     $rekap = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($rekap) {
