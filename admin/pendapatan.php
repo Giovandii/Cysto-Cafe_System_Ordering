@@ -72,8 +72,8 @@ try {
             display: inline-flex;
             align-items: center;
             gap: 14px;
-            background-color: #F8F5EE;
-            border: 1.5px solid #9C8A7D;
+            background-color: #FFFFFF;
+            border: 1px solid #D8C8B9;
             border-radius: 12px;
             padding: 8px 16px;
             margin-bottom: 18px;
@@ -86,7 +86,7 @@ try {
             gap: 8px;
             font-size: 13.5px;
             font-weight: 600;
-            color: #5A3D2D;
+            color:  #5C4033;
         }
 
         .periode-btn-group {
@@ -98,31 +98,31 @@ try {
         /* Varian Tombol Periode sesuai Figma */
         .btn-periode {
             text-decoration: none;
-            background-color: #F3ECE1;
-            color: #5A3D2D;
-            border: 1px solid #B5A599;
+            background-color: #FFFFFF;
+            color: #3D281E;
+            border: 1px solid #D8C8B9;
             border-radius: 8px;
-            padding: 6px 22px;
+            padding: 7px 22px;
             font-size: 12.5px;
             font-weight: 600;
             transition: all 0.2s ease;
         }
 
         .btn-periode:hover {
-            background-color: #EAE0D1;
+            background-color: #F0E8DF;
         }
 
         .btn-periode.active {
-            background-color: #EFE5D6;
-            color: #382519;
-            border: 1.8px solid #5A3D2D;
+            background-color: #EAE0D5;
+            color: #3D281E;
+            border: 1.5px solid #5C4033;
             font-weight: 700;
-            box-shadow: 0 2px 6px rgba(90, 61, 45, 0.12);
+            box-shadow: 0 2px 6px rgba(90, 61, 45, 0.10);
         }
 
         .section-divider {
             border: none;
-            border-top: 1px solid #E2D9CE;
+            border-top: 1px solid #E8DED3;
             margin-bottom: 22px;
         }
 
@@ -135,26 +135,26 @@ try {
         }
 
         .revenue-card {
-            background-color: #F8F5EE;
-            border: 1.5px solid #9C8A7D;
+            background-color:  #FFFFFF;
+            border: 1.5px solid #E8DED3;
             border-radius: 16px;
             padding: 20px 24px;
             min-height: 175px;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 4px 12px rgba(90, 61, 45, 0.08);
+            box-shadow: 0 3px 10px rgba(90, 61, 45, 0.08);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .revenue-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(90, 61, 45, 0.12);
+            box-shadow: 0 6px 14px rgba(90, 61, 45, 0.10);
         }
 
         .revenue-card-title {
             font-size: 15px;
             font-weight: 600;
-            color: #5A3D2D;
+            color: #3D281E;
         }
 
         .revenue-card-value-wrap {
@@ -168,7 +168,7 @@ try {
         .revenue-card-value {
             font-size: 30px;
             font-weight: 800;
-            color: #5A3D2D;
+            color: #5C4033;
             letter-spacing: -0.3px;
         }
 
