@@ -23,6 +23,7 @@ $cfg = [
     'stok'   => 'stok',
     'gambar' => 'gambar',
     'deskripsi' => 'deskripsi',
+    'aktif' => 'aktif',
     // Kolom varian opsional. Dipakai otomatis kalau kolomnya ada di tabel.
     // Untuk mengaktifkan: ALTER TABLE menu ADD COLUMN varian VARCHAR(50);
     'varian' => 'varian',
@@ -61,6 +62,7 @@ function kolom_ada($db, string $tabel, string $kolom): bool
 
 $db = db_conn();
 if (!kolom_ada($db, $cfg['tabel'], (string)$cfg['varian'])) $cfg['varian'] = null;
+if (!kolom_ada($db, $cfg['tabel'], (string)$cfg['aktif']))  $cfg['aktif']  = null;
 
 /* =====================================================
    Ambil data. Otomatis mengenali koneksi dari koneksi.php:
@@ -79,6 +81,7 @@ function ambil_items(array $cfg, string $filter, string $by, string $q, ?string 
     ];
 
     if ($cfg['varian']) $kolom[] = "{$cfg['varian']} AS varian";
+    if ($cfg['aktif'])  $kolom[] = "{$cfg['aktif']} AS aktif";
     $cols = implode(', ', $kolom);
 
     $where = [];
@@ -165,6 +168,27 @@ if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 $form_error = '';
 $form_data  = null;   // diisi bila validasi gagal, supaya popup terbuka lagi dengan isian tadi
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'toggle_aktif') {
+    $id_toggle = (int)($_POST['id'] ?? 0);
+    if (
+        $cfg['aktif'] &&
+        $id_toggle > 0 &&
+        hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '') &&
+        ($db instanceof PDO)
+    ) {
+        try {
+            $st = $db->prepare("UPDATE {$cfg['tabel']} SET {$cfg['aktif']} = NOT COALESCE({$cfg['aktif']}, TRUE) WHERE {$cfg['id']} = ?");
+            $st->execute([$id_toggle]);
+        } catch (Throwable $ex) {
+            // abaikan jika gagal
+        }
+    }
+    $arah = array_filter(['jenis' => $filter, 'by' => $cari_by !== 'nama' ? $cari_by : '', 'q' => $keyword]);
+    $arah['msg'] = 'diubah';
+    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?') . '?' . http_build_query($arah));
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan') {
     $id     = (int)($_POST['id'] ?? 0);
     $nama   = trim($_POST['nama'] ?? '');
@@ -173,6 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan'
     $stok   = trim($_POST['stok'] ?? '');
     $varian = trim($_POST['varian'] ?? '');
     $deskripsi = trim($_POST['deskripsi'] ?? '');
+    $aktif = isset($_POST['aktif']) ? 'true' : 'false';
 
     $form_data = [
         'id' => $id, 'nama' => $nama, 'jenis' => $jenis, 'harga' => $harga,
@@ -202,6 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan'
             $nilai  = [$nama, $jenis, (int)$harga, (int)$stok];
             if ($gambar_baru !== null) { $kolom[] = $cfg['gambar']; $nilai[] = $gambar_baru; }
             if ($cfg['varian'])        { $kolom[] = $cfg['varian']; $nilai[] = $varian !== '' ? $varian : null; }
+            if ($cfg['aktif']) { $kolom[] = $cfg['aktif']; $nilai[] = $aktif; }
             $kolom[] = $cfg['deskripsi']; $nilai[] = $deskripsi !== '' ? $deskripsi : null;
 
             try {
@@ -350,8 +376,11 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
                     <tbody>
                     <?php if (!$items): ?>
                         <tr><td colspan="6" class="empty">Tidak ada item yang cocok. Ubah filter atau kata kunci pencarian.</td></tr>
-                    <?php else: $no = 1; foreach ($items as $it): $stok = (int)$it['stok']; ?>
-                        <tr id="row-<?= (int)$it['id'] ?>">
+                    <?php else: $no = 1; foreach ($items as $it):
+                        $stok  = (int)$it['stok'];
+                        $aktif = !$cfg['aktif'] || filter_var($it['aktif'] ?? true, FILTER_VALIDATE_BOOLEAN);
+                    ?>
+                        <tr id="row-<?= (int)$it['id'] ?>" class="<?= $aktif ? '' : 'is-hidden-menu' ?>">
                             <td class="no"><?= $no++ ?></td>
                             <td>
                                 <div class="item-cell">
@@ -359,7 +388,12 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
                                          src="<?= e($path_gambar . ($it['gambar'] ?: 'default.png')) ?>"
                                          alt="<?= e($it['nama']) ?>"
                                          onerror="this.onerror=null; this.src='../assets/images/coffee-icon.svg'">
-                                    <span><?= e($it['nama']) ?></span>
+                                    <span>
+                                        <?= e($it['nama']) ?>
+                                        <?php if (!$aktif): ?>
+                                            <span class="badge-hidden">Disembunyikan</span>
+                                        <?php endif; ?>
+                                    </span>
                                 </div>
                             </td>
                             <td class="center"><span class="badge-jenis"><?= e(ucfirst(strtolower($it['jenis'] ?? ''))) ?></span></td>
@@ -382,9 +416,26 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
                                         data-gambar="<?= e($it['gambar'] ?? '') ?>"
                                         data-varian="<?= e($it['varian'] ?? '') ?>"
                                         data-deskripsi="<?= e($it['deskripsi'] ?? '') ?>"
+                                        data-aktif="<?= $aktif ? '1' : '0' ?>"
                                         aria-label="Edit <?= e($it['nama']) ?>">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                 </button>
+                                <?php if ($cfg['aktif']): ?>
+                                    <form method="post" style="display:inline; margin:0;">
+                                        <input type="hidden" name="aksi" value="toggle_aktif">
+                                        <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
+                                        <input type="hidden" name="id" value="<?= (int)$it['id'] ?>">
+                                        <button type="submit" class="btn-edit"
+                                                title="<?= $aktif ? 'Sembunyikan menu sementara' : 'Tampilkan kembali menu' ?>"
+                                                aria-label="<?= $aktif ? 'Sembunyikan' : 'Tampilkan' ?> <?= e($it['nama']) ?>">
+                                            <?php if ($aktif): ?>
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                            <?php else: ?>
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                            <?php endif; ?>
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; endif; ?>
@@ -450,6 +501,14 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
             <label>Deskripsi
                 <textarea name="deskripsi" id="f-deskripsi" placeholder="Deskripsi singkat menu (opsional)..."></textarea>
             </label>
+
+            <?php if ($cfg['aktif']): ?>
+            <label class="check-row">
+                <input type="checkbox" name="aktif" id="f-aktif" value="1" checked>
+                <span>Tampilkan di menu pelanggan</span>
+            </label>
+            <?php endif; ?>
+
         </div>
 
         <div class="modal-foot">
@@ -478,6 +537,7 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
         nfile:  document.getElementById('f-namafile'),
         prev:   document.getElementById('f-preview'),
         deskripsi: document.getElementById('f-deskripsi'),
+        aktif:  document.getElementById('f-aktif'),
     };
 
     function isi(d) {
@@ -495,6 +555,7 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
         f.prev.src = d.gambar ? folder + d.gambar : gambarDefault;
         f.prev.onerror = function () { this.onerror = null; this.src = gambarDefault; };
         if (f.deskripsi) f.deskripsi.value = d.deskripsi || '';
+        if (f.aktif) f.aktif.checked = d.aktif === undefined ? true : String(d.aktif) === '1';
     }
 
     function buka(d, pesan) {

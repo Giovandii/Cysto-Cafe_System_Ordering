@@ -34,6 +34,16 @@ if (empty($_SESSION['id_meja'])) {
 
 $nomor_meja = $_SESSION['nomor_meja'] ?? $_SESSION['id_meja'];
 
+$punya_kolom_aktif = false;
+try {
+    $st_col = $pdo->prepare("SELECT 1 FROM information_schema.columns WHERE table_name = 'menu' AND column_name = 'aktif' LIMIT 1");
+    $st_col->execute();
+    $punya_kolom_aktif = (bool)$st_col->fetchColumn();
+} catch (Throwable $ex) {
+    $punya_kolom_aktif = false;
+}
+$filter_aktif_sql = $punya_kolom_aktif ? " AND COALESCE(aktif, TRUE) = TRUE" : "";
+
 // 2. TANGKAP REQUEST TAMBAH KERANJANG DENGAN CATATAN (AJAX)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'tambah_keranjang') {
     header('Content-Type: application/json');
@@ -43,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $jumlah  = max(1, (int)($_POST['jumlah'] ?? 1));
 
     // Data menu diambil dari database, BUKAN dari browser (nama/harga bisa dimanipulasi)
-    $stmt_m = $pdo->prepare("SELECT id_menu, nama, harga, gambar, stok FROM menu WHERE id_menu = :id");
+    $stmt_m = $pdo->prepare("SELECT id_menu, nama, harga, gambar, stok FROM menu WHERE id_menu = :id{$filter_aktif_sql}");
     $stmt_m->execute([':id' => $id]);
     $menu = $stmt_m->fetch(PDO::FETCH_ASSOC);
 
@@ -126,7 +136,7 @@ if (!empty($_SESSION['keranjang'])) {
 $kategori = strtolower($_GET['kategori'] ?? 'semua');
 $search   = trim($_GET['q'] ?? '');
 
-$sql = "SELECT * FROM menu WHERE 1=1";
+$sql = "SELECT * FROM menu WHERE 1=1{$filter_aktif_sql}";
 $params = [];
 
 if ($kategori !== 'semua') {
