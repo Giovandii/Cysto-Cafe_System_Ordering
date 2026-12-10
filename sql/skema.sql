@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS menu (
     harga DECIMAL(12, 2) NOT NULL,
     stok INT NOT NULL DEFAULT 0,
     gambar VARCHAR(255) DEFAULT 'default-menu.png',
-    deskripsi text default ''
+    deskripsi text default '',
+    aktif BOOLEAN NOT NULL DEFAULT TRUE;
 );
 
 --TABEL PENGGUNA (Admin, Kasir, Owner)
