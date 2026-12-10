@@ -25,6 +25,16 @@ require_once __DIR__ . '/../includes/tampilan_pesanan.php';
 // -----------------------------------------------------------------------------
 // 1. PROTEKSI MEJA (anti ID enumeration: hanya pesanan milik meja session)
 // -----------------------------------------------------------------------------
+// Pulihkan sesi meja dari parameter ?meja=<uuid> jika sesi sempat habis
+if (isset($_GET['meja']) && trim((string)$_GET['meja']) !== '') {
+    $meja_input = trim((string)$_GET['meja']);
+    $meja_valid = validasi_dan_ambil_meja($pdo, $meja_input);
+    if ($meja_valid !== false) {
+        $_SESSION['id_meja']    = $meja_input;
+        $_SESSION['nomor_meja'] = $meja_valid;
+    }
+}
+
 $id_meja_session = (string)($_SESSION['id_meja'] ?? '');
 
 if ($id_meja_session === '') {
