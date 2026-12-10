@@ -102,7 +102,9 @@ if ((string)$pesanan['id_meja'] !== (string)$nomor_meja) {
 }
 
 $meja_param = uuid_dari_nomor_meja($pdo, $id_meja_session);
-$url_menu   = 'Menu.php' . ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
+$query_meja = ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
+$url_menu   = 'Menu.php' . $query_meja;
+$url_status = 'status-pesanan.php' . $query_meja;
 
 // -----------------------------------------------------------------------------
 // 3. DATA ITEM PESANAN
@@ -509,7 +511,7 @@ $midtrans_client = (string)($qris_data['midtrans_order_id'] ?? '');
         </div>
 
         <!-- Tombol Bawah Tetap -->
-        <a href="status-pesanan.php" class="bottom-fixed is-back">
+        <a href="<?= e($url_status) ?>" class="bottom-fixed is-back">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
