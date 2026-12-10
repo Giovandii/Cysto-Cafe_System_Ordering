@@ -76,6 +76,17 @@ if ($mulai !== null) {
     $params[':akhir'] = $akhir->format('Y-m-d H:i:s');
 }
 
+// Filter pencarian berdasarkan ID Pesanan atau Nomor Meja
+if ($search_query !== '') {
+    if ($search_by === 'id') {
+        $sql_where .= " AND p.id_pesanan ILIKE :search";
+        $params[':search'] = '%' . trim($search_query) . '%';
+    } elseif ($search_by === 'meja') {
+        $sql_where .= " AND CAST(p.id_meja AS TEXT) ILIKE :search";
+        $params[':search'] = '%' . trim($search_query) . '%';
+    }
+}
+
 // Hitung total baris untuk pagination
 $stmt_count = $pdo->prepare(
     "SELECT COUNT(*) FROM pesanan p LEFT JOIN transaksi t ON p.id_pesanan = t.id_pesanan" . $sql_where
@@ -101,6 +112,8 @@ for ($i = 1; $i <= $total_pages; $i++) {
 $params_nav = [
     'status' => $filter_status,
     'waktu'  => $filter_waktu,
+    'q'      => $search_query,
+    'by'     => $search_by
 ];
 
 // Susun Query Berdasarkan Filter + Pagination
@@ -173,22 +186,24 @@ $history_orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 <!-- Baris Filter 2: Search Input & Cari Berdasarkan -->
                 <div class="filter-bar" style="margin-bottom: 20px;">
-                    <div class="search-group">
+                    <form method="GET" class="search-group">
+                        <input type="hidden" name="status" value="<?= e($filter_status) ?>">
+                        <input type="hidden" name="waktu" value="<?= e($filter_waktu) ?>">
                         <div class="search-input-box">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
-                            <input type="text" placeholder="Cari arsip pesanan..." value="<?= e($search_query) ?>">
+                            <input type="text" name="q" placeholder="Cari arsip pesanan..." value="<?= e($search_query) ?>">
                         </div>
                         <div class="select-search-by">
                             <span>Cari Berdasarkan:</span>
-                            <select>
+                            <select name="by" onchange="this.form.submit()">
                                 <option value="id" <?= $search_by === 'id' ? 'selected' : '' ?>>ID Pesanan</option>
                                 <option value="meja" <?= $search_by === 'meja' ? 'selected' : '' ?>>Nomor Meja</option>
                             </select>
                         </div>
-                    </div>
+                    </form>
                 </div>
 
                 <!-- Tabel Data Riwayat Pesanan -->
