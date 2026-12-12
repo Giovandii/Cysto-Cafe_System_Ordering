@@ -30,6 +30,11 @@ body.dashboard-body {
 /* ================= SIDEBAR ================= */
 .sidebar-container {
     width: 250px;
+    height: calc(100vh - 48px);
+    flex-shrink: 0;
+    align-self: flex-start;
+    position: sticky;
+    top: 24px;
     background-color: var(--brown-primary);
     border-radius: 20px;
     padding: 16px;
@@ -69,6 +74,7 @@ body.dashboard-body {
     flex-direction: column;
     gap: 12px;
     flex: 1;
+    min-height: 0;
 }
 
 /* Tombol Menu Navbar Embossed */
