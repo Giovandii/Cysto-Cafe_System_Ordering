@@ -23,90 +23,124 @@ body.dashboard-body {
 .dashboard-layout {
     display: flex;
     min-height: 100vh;
-    padding: 24px;
-    gap: 30px;
+    padding: 1.3889rem 1.5556rem 1.3889rem 1.4444rem;
+    gap: 1.8889rem;
 }
 
 /* ================= SIDEBAR ================= */
 .sidebar-container {
-    width: 250px;
-    height: calc(100vh - 48px);
+    width: 15.6111rem;
+    height: calc(100vh - 2.7778rem);
     flex-shrink: 0;
     align-self: flex-start;
     position: sticky;
-    top: 24px;
-    background-color: var(--brown-primary);
-    border-radius: 20px;
-    padding: 16px;
+    top: 1.3889rem;
+    background: #5b3d2e;
+    border-radius: 1.3333rem;
+    padding: 1rem;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
+/* Header Cafe */
 .sidebar-brand {
-    background-color: var(--brown-header);
-    color: #FFFFFF;
-    border-radius: 12px;
-    padding: 14px 18px;
+    background: #3f261b;
+    color: #fff7ee;
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 19px;
+    gap: 0.7778rem;
+    padding: 0 1.2222rem;
+    height: 3.7778rem;
+    border-radius: 0.7778rem;
+    margin-bottom: 0;
+}
+
+.brand-icon {
+    display: flex;
+}
+
+.brand-text {
+    font-size: 1.2222rem;
     font-weight: 700;
-    margin-bottom: 8px;
 }
 
+/* Sapaan Admin / Kasir / Dapur */
 .sidebar-user {
-    background-color: #6B4B38;
-    color: #FFFFFF;
-    border-radius: 12px;
-    padding: 12px 18px;
+    background: #6f4b3a;
+    color: #fff7ee;
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    margin-bottom: 24px;
+    gap: 0.7778rem;
+    padding: 0 1.2222rem;
+    height: 3rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+    border-radius: 0.6667rem;
 }
 
+.user-greeting {
+    font-size: 0.9444rem;
+    font-weight: 700;
+}
+
+/* Navigasi */
 .sidebar-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
     flex: 1;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7222rem;
+    margin-top: 1.5rem;
 }
 
 /* Tombol Menu Navbar Embossed */
 .nav-btn {
-    background: linear-gradient(180deg, #FFFFFF 0%, #F5EFEB 100%);
-    color: #4A3326;
-    text-decoration: none;
-    border-radius: 12px;
-    padding: 12px 16px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 15px;
-    font-weight: 700;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    transition: all 0.2s ease;
+    gap: 0.8889rem;
+    height: 3.1111rem;
+    min-height: 3.1111rem;
+    padding: 0 1rem;
+    border-radius: 0.6667rem;
+    background: linear-gradient(180deg, #fff 0%, #f4eee7 100%);
+    box-shadow: 0 0.1111rem 0.2222rem rgba(0, 0, 0, .25);
+    color: #5b3d2e;
+    text-decoration: none;
+    transition: background .15s ease;
 }
 
 .nav-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.18);
+    background: #ebe3dc;
+    transform: none;
+}
+
+.nav-btn:focus-visible {
+    outline: 3px solid #e3c78b;
+    outline-offset: 0.1111rem;
 }
 
 .nav-btn.active {
-    background: #E8DED3;
-    color: #382519;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
+    background: #ebe3dc;
+}
+
+.btn-icon {
+    display: flex;
+    flex: none;
+}
+
+.btn-icon svg {
+    width: 1.4167rem;
+    height: 1.4167rem;
+}
+
+.btn-label {
+    font-size: 0.9444rem;
+    font-weight: 700;
 }
 
 .sidebar-footer {
     margin-top: auto;
-    padding-top: 24px;
+    padding-top: 0;
 }
 
 /* ================= KONTEN UTAMA ================= */

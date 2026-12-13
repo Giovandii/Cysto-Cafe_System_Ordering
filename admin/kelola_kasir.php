@@ -184,7 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $modal_open  = ($mode === 'form' || ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($sukses)));
-$popup_title = $is_edit ? 'Edit Kasir' : 'Tambah / Edit Kasir';
+$popup_title = $is_edit ? 'Edit Pegawai' : 'Tambah / Edit Pegawai';
 
 $notif = '';
 if ($sukses !== '') {
@@ -198,7 +198,7 @@ if ($sukses !== '') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Kasir - Cafe Menu</title>
+    <title>Kelola Pegawai - Cafe Menu</title>
     <link rel="stylesheet" href="../assets/css/dashboard.css">
     <link rel="stylesheet" href="../assets/css/kelolaKasir.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -214,7 +214,7 @@ if ($sukses !== '') {
         <main class="dashboard-content kk-content">
             <div class="kk-head">
                 <div>
-                    <h1 class="kk-title">Kelola Kasir</h1>
+                    <h1 class="kk-title">Kelola Pegawai</h1>
                     <p class="kk-subtitle">Data pengguna beserta peran akun pada sistem</p>
                 </div>
                 <a href="?mode=form" class="kk-add-btn">
@@ -222,7 +222,7 @@ if ($sukses !== '') {
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    <span>Tambah Kasir</span>
+                    <span>Tambah Pegawai</span>
                 </a>
             </div>
 
@@ -268,7 +268,7 @@ if ($sukses !== '') {
                                 <?php if ($cari !== ''): ?>
                                     Tidak ada pengguna dengan <?= $kolom === 'role' ? 'role' : 'username' ?> "<?= e($cari) ?>"<?= ' pada kolom ' . ($kolom === 'role' ? 'Role' : 'Pengguna') ?>.
                                 <?php else: ?>
-                                    Belum ada pengguna terdaftar. Klik "Tambah Kasir" untuk menambahkan.
+                                    Belum ada pengguna terdaftar. Klik "Tambah Pegawai" untuk menambahkan.
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -363,7 +363,7 @@ if ($sukses !== '') {
 
     <div class="kk-overlay" id="kk-del">
         <div class="kk-popup kk-popup-sm" role="dialog" aria-modal="true" aria-labelledby="kk-del-title">
-            <div class="kk-popup-head" id="kk-del-title">Hapus Kasir</div>
+            <div class="kk-popup-head" id="kk-del-title">Hapus Pegawai</div>
 
             <form method="POST" action="" class="kk-form">
                 <?= csrf_field() ?>

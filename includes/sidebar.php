@@ -89,7 +89,7 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
                         <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                     </svg>
                 </span>
-                <span class="btn-label">Kelola Kasir</span>
+                <span class="btn-label">Kelola Pegawai</span>
             </a>
 
             <a href="pendapatan.php" class="nav-btn <?= ($active_menu === 'pendapatan') ? 'active' : '' ?>">
