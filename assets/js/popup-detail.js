@@ -1,4 +1,4 @@
-/* Popup detail pesanan: dipakai UrusPesanan.php dan RiwayatPesanan.php */
+/* Popup detail pesanan: dipakai urus-pesanan.php dan riwayat-pesanan.php */
 (function () {
     var dlg = document.getElementById('dlg-detail');
     var isi = document.getElementById('detail-isi');

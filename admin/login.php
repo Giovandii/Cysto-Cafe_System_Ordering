@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['role']     = strtolower($user['role']); // 'admin' atau 'kasir' atau 'dapur'
 
                 // Redirect sukses masuk ke dashboard pengelolaan pesanan
-                header('Location: UrusPesanan.php');
+                header('Location: urus-pesanan.php');
                 exit;
             } else {
                 $error = 'Username atau kata sandi tidak valid!';

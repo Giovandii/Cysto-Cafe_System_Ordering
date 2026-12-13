@@ -7,7 +7,7 @@ if (!isset($_SESSION['user_id']) || strtolower($_SESSION['role'] ?? '') !== 'adm
     exit;
 }
 
-// Menandai menu aktif di SideBar.php
+// Menandai menu aktif di sidebar.php
 $active_menu = 'pendapatan';
 
 require_once __DIR__ . '/../includes/koneksi.php';
@@ -20,7 +20,7 @@ if (!in_array($periode, $allowed_periode, true)) {
     $periode = 'hari_ini';
 }
 
-// Rentang waktu [mulai, akhir) dalam zona waktu kafe (selaras dengan RiwayatPesanan.php)
+// Rentang waktu [mulai, akhir) dalam zona waktu kafe (selaras dengan riwayat-pesanan.php)
 $tz       = new DateTimeZone('Asia/Jakarta');
 $hari_ini = new DateTimeImmutable('today', $tz);
 

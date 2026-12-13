@@ -2,7 +2,7 @@
 /**
  * ==============================================================================
  * MODUL TAMPILAN KARTU PESANAN (dipakai bersama)
- * Lokasi File: includes/tampilan_pesanan.php
+ * Lokasi File: includes/tampilan-pesanan.php
  * Proyek     : Sistem Informasi Kafe (Cysto Cafe) - PBL
  * ==============================================================================
  * Dua mode render:

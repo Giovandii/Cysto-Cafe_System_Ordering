@@ -18,7 +18,7 @@ $is_dapur = (strtolower($_SESSION['role'] ?? '') === 'dapur');
 // 1. Hubungkan ke database & helper
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../includes/helpers.php';
-require_once __DIR__ . '/../includes/detail_pesanan.php';
+require_once __DIR__ . '/../includes/detail-pesanan.php';
 
 // 2. Isi popup dimuat lewat fetch: ?fragment=1&order_id=...
 if (($_GET['fragment'] ?? '') === '1') {
@@ -103,7 +103,7 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urus Pesanan - Cafe Menu</title>
     <link rel="stylesheet" href="../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../assets/css/popup_detail.css">
+    <link rel="stylesheet" href="../assets/css/popup-detail.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
@@ -182,7 +182,7 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
                                         <td><?= strtoupper(e($o['metode'])) ?></td>
                                         <td><span class="badge <?= $badge_class ?>"><?= $status_label ?></span></td>
                                         <td class="action-btns">
-                                            <!-- Detail membuka popup (isi dimuat oleh popup_detail.js) -->
+                                            <!-- Detail membuka popup (isi dimuat oleh popup-detail.js) -->
                                             <a href="?<?= e(http_build_query(['order_id' => $o['id_pesanan'],'page' => $page, 'q' => $search_query])) ?>"
                                                data-detail="<?= e($o['id_pesanan']) ?>"
                                                class="btn-action btn-detail" style="text-decoration:none;">Detail</a>
@@ -235,7 +235,7 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
         <div id="detail-isi"></div>
     </dialog>
 
-    <script src="../assets/js/popup_detail.js"></script>
+    <script src="../assets/js/popup-detail.js"></script>
 </body>
 
 </html>

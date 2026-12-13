@@ -23,7 +23,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../includes/helpers.php';
-require_once __DIR__ . '/../includes/tampilan_pesanan.php';
+require_once __DIR__ . '/../includes/tampilan-pesanan.php';
 
 // -----------------------------------------------------------------------------
 // 1. TANGKAP PARAMETER & PESANAN
@@ -43,7 +43,7 @@ if ($order_id === '') {
     <div style='font-family: Poppins, sans-serif; text-align: center; padding: 70px 20px; background-color: #F7F4EE; min-height: 100vh;'>
         <h2 style='color: #5C4033;'>Pesanan Tidak Ditemukan</h2>
         <p style='color: #7A6252; margin-top: 8px;'>Silakan lakukan pemesanan kembali dari menu kafe.</p>
-        <a href='Menu.php' style='display:inline-block; margin-top:15px; color:#5C4033; font-weight:bold;'>Kembali ke Menu</a>
+        <a href='menu.php' style='display:inline-block; margin-top:15px; color:#5C4033; font-weight:bold;'>Kembali ke Menu</a>
     </div>
     ");
 }
@@ -56,7 +56,7 @@ if ($id_meja_session === '') {
         echo json_encode(['ok' => false, 'message' => 'Sesi meja tidak ditemukan.']);
         exit;
     }
-    header('Location: Menu.php');
+    header('Location: menu.php');
     exit;
 }
 
@@ -103,7 +103,7 @@ if ((string)$pesanan['id_meja'] !== (string)$nomor_meja) {
 
 $meja_param = uuid_dari_nomor_meja($pdo, $id_meja_session);
 $query_meja = ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
-$url_menu   = 'Menu.php' . $query_meja;
+$url_menu   = 'menu.php' . $query_meja;
 $url_status = 'status-pesanan.php' . $query_meja;
 
 // -----------------------------------------------------------------------------
@@ -471,7 +471,7 @@ $midtrans_client = (string)($qris_data['midtrans_order_id'] ?? '');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail Pesanan - Cysto</title>
-    <link rel="stylesheet" href="../assets/css/menuPelanggan.css">
+    <link rel="stylesheet" href="../assets/css/menu-pelanggan.css">
     <link rel="stylesheet" href="../assets/css/pembayaran.css">
     <link rel="stylesheet" href="../assets/css/status-pesanan.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">

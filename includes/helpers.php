@@ -247,7 +247,7 @@ function validasi_dan_ambil_meja($pdo, $id_meja)
  * ------------------------------------------------------------------------------
  * Kebalikan dari validasi_dan_ambil_meja(). Dipakai saat URL menu dibangun dari
  * data pesanan (pesanan.id_meja menyimpan nomor meja, bukan UUID).
- * Menu.php menolak angka murni, sehingga redirect harus dikonversi dulu ke UUID.
+ * menu.php menolak angka murni, sehingga redirect harus dikonversi dulu ke UUID.
  *
  * @param PDO|null $pdo Instance koneksi database
  * @param string $nomor_meja Nomor meja (misal "5") atau string UUID/takeaway

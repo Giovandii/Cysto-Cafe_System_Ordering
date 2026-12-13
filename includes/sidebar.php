@@ -33,7 +33,7 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
     <nav class="sidebar-nav">
         <!-- 1. MENU BERSAMA (Bisa Diakses Kasir & Admin) -->
         
-        <a href="UrusPesanan.php" class="nav-btn <?= ($active_menu === 'urus_pesanan') ? 'active' : '' ?>">
+        <a href="urus-pesanan.php" class="nav-btn <?= ($active_menu === 'urus_pesanan') ? 'active' : '' ?>">
             <span class="btn-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-3"></path>
@@ -44,7 +44,7 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
         </a>
 
         <?php if ($user_role !== 'dapur'): ?>
-        <a href="RiwayatPesanan.php" class="nav-btn <?= ($active_menu === 'riwayat_pesanan') ? 'active' : '' ?>">
+        <a href="riwayat-pesanan.php" class="nav-btn <?= ($active_menu === 'riwayat_pesanan') ? 'active' : '' ?>">
             <span class="btn-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <circle cx="12" cy="12" r="10"></circle>
@@ -56,7 +56,7 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
         <?php endif; ?>
 
         <?php if ($user_role !== 'kasir'): ?>
-        <a href="StokItem.php" class="nav-btn <?= ($active_menu === 'stok_item') ? 'active' : '' ?>">
+        <a href="stok-item.php" class="nav-btn <?= ($active_menu === 'stok_item') ? 'active' : '' ?>">
             <span class="btn-icon">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -70,7 +70,7 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
 
         <!-- 2. FITUR KHUSUS ADMIN (Hanya Muncul Jika Role = Admin) -->
         <?php if ($user_role === 'admin'): ?>
-            <a href="kelola_item.php" class="nav-btn <?= ($active_menu === 'kelola_item') ? 'active' : '' ?>">
+            <a href="kelola-item.php" class="nav-btn <?= ($active_menu === 'kelola_item') ? 'active' : '' ?>">
                 <span class="btn-icon">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
@@ -80,7 +80,7 @@ $active_menu   = $active_menu ?? 'urus_pesanan'; // Menandai menu yang aktif
                 <span class="btn-label">Kelola Item</span>
             </a>
 
-            <a href="kelola_kasir.php" class="nav-btn <?= ($active_menu === 'kelola_kasir') ? 'active' : '' ?>">
+            <a href="kelola-kasir.php" class="nav-btn <?= ($active_menu === 'kelola_kasir') ? 'active' : '' ?>">
                 <span class="btn-icon">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>

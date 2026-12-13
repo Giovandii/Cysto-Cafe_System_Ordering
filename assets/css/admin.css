@@ -41,7 +41,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ---------- Sidebar (markup dari includes/sidebar.php) ----------
-   Jika StokItem.php sudah memuat CSS sidebar sendiri, bagian ini boleh dihapus
+   Jika stok-item.php sudah memuat CSS sidebar sendiri, bagian ini boleh dihapus
    dan file CSS tersebut dipakai langsung. */
 .sidebar-container {
     background: #5b3d2e;

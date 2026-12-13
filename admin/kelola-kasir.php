@@ -2,12 +2,12 @@
 session_start();
 
 if (!isset($_SESSION['user_id'])) {
-    header('Location: LoginForAdmin.php');
+    header('Location: login.php?role=admin');
     exit;
 }
 
 if (strtolower($_SESSION['role'] ?? '') !== 'admin') {
-    header('Location: UrusPesanan.php');
+    header('Location: urus-pesanan.php');
     exit;
 }
 
@@ -200,7 +200,7 @@ if ($sukses !== '') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Pegawai - Cafe Menu</title>
     <link rel="stylesheet" href="../assets/css/dashboard.css">
-    <link rel="stylesheet" href="../assets/css/kelolaKasir.css">
+    <link rel="stylesheet" href="../assets/css/kelola-kasir.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">

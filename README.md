@@ -7,7 +7,7 @@ Sistem pemesanan kafe berbasis web (*self-service QR ordering*) dan manajemen op
 ## Fitur Utama
 
 ### 1. Pelanggan (*Self-Service* via QR Meja)
-- **Akses Berbasis Meja / Take Away**: Validasi parameter meja dari QR Code (`?meja=<uuid>` atau Take Away) pada [`pelanggan/Menu.php`](pelanggan/Menu.php) dengan pembersihan keranjang otomatis saat berpindah meja.
+- **Akses Berbasis Meja / Take Away**: Validasi parameter meja dari QR Code (`?meja=<uuid>` atau Take Away) pada [`pelanggan/menu.php`](pelanggan/menu.php) dengan pembersihan keranjang otomatis saat berpindah meja.
 - **Katalog Menu & Filter**: Pencarian menu serta filter kategori (`Semua`, `Makanan`, `Minuman`, `Snack`).
 - **Catatan Khusus per Porsi**: Pelanggan dapat menambahkan catatan berbeda pada item yang sama tanpa saling menimpa di keranjang.
 - **Keranjang & Ringkasan Pesanan**: Pengelolaan kuantitas item di [`pelanggan/keranjang.php`](pelanggan/keranjang.php) dan konfirmasi pesanan beserta pemilihan metode pembayaran di [`pelanggan/ringkasan.php`](pelanggan/ringkasan.php).
@@ -18,11 +18,11 @@ Sistem pemesanan kafe berbasis web (*self-service QR ordering*) dan manajemen op
 
 ### 2. Petugas (Admin, Kasir, dan Dapur)
 Akses portal petugas melalui [`index.php`](index.php) &rarr; [`admin/login.php`](admin/login.php), dengan hak akses sidebar berbasis role ([`includes/sidebar.php`](includes/sidebar.php)):
-- **Urus Pesanan** (`admin`, `kasir`, `dapur`): Memantau pesanan masuk, melihat detail item dan catatan, serta memperbarui status pesanan & transaksi ([`admin/UrusPesanan.php`](admin/UrusPesanan.php)).
-- **Riwayat Pesanan** (`admin`, `kasir`): Melihat rekap pesanan yang telah selesai atau dibatalkan ([`admin/RiwayatPesanan.php`](admin/RiwayatPesanan.php)).
-- **Stok Item** (`admin`, `dapur`): Mengelola ketersediaan stok menu ([`admin/StokItem.php`](admin/StokItem.php)).
-- **Kelola Item** (`admin`): CRUD daftar menu kafe ([`admin/kelola_item.php`](admin/kelola_item.php)).
-- **Kelola Kasir** (`admin`): Manajemen akun petugas/kasir ([`admin/kelola_kasir.php`](admin/kelola_kasir.php)).
+- **Urus Pesanan** (`admin`, `kasir`, `dapur`): Memantau pesanan masuk, melihat detail item dan catatan, serta memperbarui status pesanan & transaksi ([`admin/urus-pesanan.php`](admin/urus-pesanan.php)).
+- **Riwayat Pesanan** (`admin`, `kasir`): Melihat rekap pesanan yang telah selesai atau dibatalkan ([`admin/riwayat-pesanan.php`](admin/riwayat-pesanan.php)).
+- **Stok Item** (`admin`, `dapur`): Mengelola ketersediaan stok menu ([`admin/stok-item.php`](admin/stok-item.php)).
+- **Kelola Item** (`admin`): CRUD daftar menu kafe ([`admin/kelola-item.php`](admin/kelola-item.php)).
+- **Kelola Kasir** (`admin`): Manajemen akun petugas/kasir ([`admin/kelola-kasir.php`](admin/kelola-kasir.php)).
 - **Pendapatan** (`admin`): Laporan pendapatan kafe ([`admin/pendapatan.php`](admin/pendapatan.php)).
 
 ### 3. Integrasi API / Webhook
@@ -47,11 +47,11 @@ Cysto-Cafe_System_Ordering/
 ├── admin/                  # Halaman portal Admin, Kasir, dan Dapur
 │   ├── login.php
 │   ├── logout.php
-│   ├── UrusPesanan.php
-│   ├── RiwayatPesanan.php
-│   ├── StokItem.php
-│   ├── kelola_item.php
-│   ├── kelola_kasir.php
+│   ├── urus-pesanan.php
+│   ├── riwayat-pesanan.php
+│   ├── stok-item.php
+│   ├── kelola-item.php
+│   ├── kelola-kasir.php
 │   └── pendapatan.php
 ├── api/                    # Endpoint webhook / integrasi eksternal
 │   └── webhook_qris.php
@@ -63,11 +63,11 @@ Cysto-Cafe_System_Ordering/
 │   ├── auth.php
 │   ├── csrf.php
 │   ├── sidebar.php
-│   ├── detail_pesanan.php
-│   └── tampilan_pesanan.php
+│   ├── detail-pesanan.php
+│   └── tampilan-pesanan.php
 ├── laporan/                # Direktori laporan
 ├── pelanggan/              # Antarmuka pemesanan self-service pelanggan
-│   ├── Menu.php
+│   ├── menu.php
 │   ├── keranjang.php
 │   ├── ringkasan.php
 │   ├── order-detail.php
@@ -75,7 +75,7 @@ Cysto-Cafe_System_Ordering/
 │   └── pembayaran.php      # Redirect ke order-detail.php
 ├── sql/                    # Skema tabel, migrasi, dan data dummy PostgreSQL
 │   ├── skema.sql
-│   ├── migrasi_meja.sql
+│   ├── migrasi-meja.sql
 │   └── datadummy.sql
 ├── index.php               # Halaman beranda portal petugas
 └── zerops.yml              # Konfigurasi deployment Zerops
@@ -92,7 +92,7 @@ Skema utama berada di [`sql/skema.sql`](sql/skema.sql):
 4. `detail_pesanan` — Rincian item per pesanan beserta `catatan`.
 5. `transaksi` — Catatan pembayaran (`Cash` / `QRIS`), nominal bayar, kembalian, dan kasir yang memproses.
 
-Tersedia juga skrip [`sql/migrasi_meja.sql`](sql/migrasi_meja.sql) untuk penyesuaian tipe kolom `id_meja` serta *materialized views* (`mv_status_pesanan_meja`, `mv_detail_pesanan_lengkap`, `mv_status_pesanan_id`).
+Tersedia juga skrip [`sql/migrasi-meja.sql`](sql/migrasi-meja.sql) untuk penyesuaian tipe kolom `id_meja` serta *materialized views* (`mv_status_pesanan_meja`, `mv_detail_pesanan_lengkap`, `mv_status_pesanan_id`).
 
 ---
 
@@ -106,7 +106,7 @@ Tersedia juga skrip [`sql/migrasi_meja.sql`](sql/migrasi_meja.sql) untuk penyesu
 1. Buat database baru di PostgreSQL (default: `pbl_cafe`).
 2. Jalankan skrip SQL secara berurutan:
    - `sql/skema.sql`
-   - `sql/migrasi_meja.sql` *(opsional/jika migrasi UUID meja diperlukan)*
+   - `sql/migrasi-meja.sql` *(opsional/jika migrasi UUID meja diperlukan)*
    - `sql/datadummy.sql` *(untuk data awal menu dan akun petugas)*
 
 ### 3. Konfigurasi Aplikasi
@@ -119,7 +119,7 @@ Buka [`includes/config.php`](includes/config.php) dan sesuaikan koneksi PostgreS
 php -S localhost:8000
 ```
 - **Portal Petugas**: `http://localhost:8000/index.php` (atau `http://localhost:8000/admin/login.php`)
-- **Halaman Pelanggan**: `http://localhost:8000/pelanggan/Menu.php?meja=<id_meja>`
+- **Halaman Pelanggan**: `http://localhost:8000/pelanggan/menu.php?meja=<id_meja>`
 
 ---
 

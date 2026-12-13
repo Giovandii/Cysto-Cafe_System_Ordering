@@ -9,9 +9,9 @@ require_once __DIR__ . '/../includes/helpers.php';
 $id_meja_raw = (string)($_SESSION['id_meja'] ?? '');
 $nomor_meja  = $_SESSION['nomor_meja'] ?? (validasi_dan_ambil_meja($pdo, $id_meja_raw) ?: $id_meja_raw);
 
-// Parameter URL menu dalam bentuk UUID (Menu.php menolak angka murni)
+// Parameter URL menu dalam bentuk UUID (menu.php menolak angka murni)
 $meja_param = uuid_dari_nomor_meja($pdo, $id_meja_raw);
-$url_menu   = 'Menu.php' . ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
+$url_menu   = 'menu.php' . ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
 
 if (empty($_SESSION['keranjang']) || $id_meja_raw === '') {
     header("Location: " . $url_menu);
@@ -116,7 +116,7 @@ foreach ($_SESSION['keranjang'] as $item) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ringkasan Pesanan - Cysto</title>
-    <link rel="stylesheet" href="../assets/css/menuPelanggan.css">
+    <link rel="stylesheet" href="../assets/css/menu-pelanggan.css">
     <style>
         .payment-options-group {
             display: flex;

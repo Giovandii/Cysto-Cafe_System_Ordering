@@ -36,7 +36,7 @@ function ambil_detail_pesanan(PDO $pdo, string $id_pesanan): ?array
 }
 
 /**
- * Merender isi HTML popup detail pesanan untuk UrusPesanan ('urus') atau RiwayatPesanan ('riwayat').
+ * Merender isi HTML popup detail pesanan untuk urus-pesanan ('urus') atau riwayat-pesanan ('riwayat').
  */
 function render_detail_pesanan(array $detail, string $mode = 'urus'): void
 {

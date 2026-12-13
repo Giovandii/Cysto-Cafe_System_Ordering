@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 if (strtolower($_SESSION['role'] ?? '') === 'kasir') {
-    header('Location: UrusPesanan.php');
+    header('Location: urus-pesanan.php');
     exit;
 }
 

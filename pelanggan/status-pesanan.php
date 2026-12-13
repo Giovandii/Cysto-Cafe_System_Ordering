@@ -20,7 +20,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../includes/koneksi.php';
 require_once __DIR__ . '/../includes/helpers.php';
-require_once __DIR__ . '/../includes/tampilan_pesanan.php';
+require_once __DIR__ . '/../includes/tampilan-pesanan.php';
 
 // -----------------------------------------------------------------------------
 // 1. PROTEKSI MEJA (anti ID enumeration: hanya pesanan milik meja session)
@@ -43,13 +43,13 @@ if ($id_meja_session === '') {
         echo json_encode(['ok' => false, 'message' => 'Sesi meja tidak ditemukan.']);
         exit;
     }
-    header('Location: Menu.php');
+    header('Location: menu.php');
     exit;
 }
 
 $nomor_meja = $_SESSION['nomor_meja'] ?? (validasi_dan_ambil_meja($pdo, $id_meja_session) ?: $id_meja_session);
 $meja_param = uuid_dari_nomor_meja($pdo, $id_meja_session);
-$url_menu   = 'Menu.php' . ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
+$url_menu   = 'menu.php' . ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
 
 // -----------------------------------------------------------------------------
 // 2. AMBIL DATA PESANAN 10 JAM TERAKHIR + ITEMNYA (jendela: 10 jam)
@@ -173,7 +173,7 @@ $judul_kelompok = $label_kelompok;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Status Pesanan - Cysto</title>
-    <link rel="stylesheet" href="../assets/css/menuPelanggan.css">
+    <link rel="stylesheet" href="../assets/css/menu-pelanggan.css">
     <link rel="stylesheet" href="../assets/css/status-pesanan.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

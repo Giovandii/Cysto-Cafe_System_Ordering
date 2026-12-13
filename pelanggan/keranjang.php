@@ -24,15 +24,15 @@ if (isset($_GET['meja'])) {
 $id_meja_session = (string)($_SESSION['id_meja'] ?? '');
 
 if ($id_meja_session === '') {
-    header('Location: Menu.php');
+    header('Location: menu.php');
     exit;
 }
 
 $nomor_meja = $_SESSION['nomor_meja'] ?? (validasi_dan_ambil_meja($pdo, $id_meja_session) ?: $id_meja_session);
 
-// Parameter URL menu dalam bentuk UUID (Menu.php menolak angka murni)
+// Parameter URL menu dalam bentuk UUID (menu.php menolak angka murni)
 $meja_param = uuid_dari_nomor_meja($pdo, $id_meja_session);
-$url_menu   = 'Menu.php' . ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
+$url_menu   = 'menu.php' . ($meja_param !== false && $meja_param !== '' ? '?meja=' . urlencode($meja_param) : '');
 
 // Inisialisasi keranjang kosong jika belum ada (ANTI DATA DUMMY!)
 if (!isset($_SESSION['keranjang'])) {
@@ -91,7 +91,7 @@ foreach ($_SESSION['keranjang'] as $item) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keranjang Pesanan - Cysto</title>
-    <link rel="stylesheet" href="../assets/css/menuPelanggan.css">
+    <link rel="stylesheet" href="../assets/css/menu-pelanggan.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">

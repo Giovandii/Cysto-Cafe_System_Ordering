@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             ]);
         }
 
-        header("Location: UrusPesanan.php?order_id=" . urlencode($id_pesanan) . "&pesan=sukses");
+        header("Location: urus-pesanan.php?order_id=" . urlencode($id_pesanan) . "&pesan=sukses");
         exit;
     }
 }
