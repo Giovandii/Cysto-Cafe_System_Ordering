@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan'
 
     $role = strtolower($role);
 
-    if (!in_array($role, ['admin', 'kasir', 'owner'], true)) {
+    if (!in_array($role, ['admin', 'kasir', 'dapur'], true)) {
         $errors[] = "Role '{$role}' tidak dikenal.";
     }
 
@@ -335,7 +335,7 @@ if ($sukses !== '') {
                 <div class="kk-field">
                     <label class="kk-label" for="kk-role">Role</label>
                     <select id="kk-role" name="role" class="kk-input kk-select-full" required>
-                        <?php foreach (['kasir', 'admin', 'owner'] as $r): ?>
+                        <?php foreach (['kasir', 'admin', 'dapur'] as $r): ?>
                             <option value="<?= e($r) ?>" <?= (($edit_row['role'] ?? 'kasir') === $r) ? 'selected' : '' ?>>
                                 <?= e(ucfirst($r)) ?>
                             </option>

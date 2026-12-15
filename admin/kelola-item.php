@@ -266,6 +266,17 @@ if ($items === null) {
 $pesan_sukses = ['diubah' => 'Item berhasil diperbarui.', 'ditambah' => 'Item baru berhasil ditambahkan.'][$_GET['msg'] ?? ''] ?? '';
 $path_gambar  = '..' . $cfg['folder_gambar'];
 
+// PAGINATION 
+$per_page    = 10; 
+$total_items = count($items);
+$total_pages = max(1, (int)ceil($total_items / $per_page));
+$page        = max(1, min($total_pages, (int)($_GET['page'] ?? 1)));
+$offset      = ($page - 1) * $per_page;
+$items       = array_slice($items, $offset, $per_page);
+
+$pesan_sukses = ['diubah' => 'Item berhasil diperbarui.', 'ditambah' => 'Item baru berhasil ditambahkan.'][$_GET['msg'] ?? ''] ?? '';
+$path_gambar  = '..' . $cfg['folder_gambar'];
+?>
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -304,6 +315,62 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
         .btn-batal { background: #ead9a9; color: #6b4630; }
         .btn-simpan { background: #8b6f5e; color: #fff; }
         .btn-simpan:hover { background: #6b4630; }
+
+    /* pagenation*/
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #EFE7DE;
+        }
+
+        .pagination-info {
+            font-size: 13px;
+            color: #7A6252;
+        }
+
+        .pagination-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid #E2D9D0;
+            background-color: #FFFFFF;
+            color: #5A3D2D;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .page-link:hover:not(.disabled):not(.active) {
+            background-color: #EFE7DE;
+        }
+
+        .page-link.active {
+            background-color: #5A3D2D;
+            border-color: #5A3D2D;
+            color: #FFFFFF;
+        }
+
+        .page-link.disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -376,7 +443,7 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
                     <tbody>
                     <?php if (!$items): ?>
                         <tr><td colspan="6" class="empty">Tidak ada item yang cocok. Ubah filter atau kata kunci pencarian.</td></tr>
-                    <?php else: $no = 1; foreach ($items as $it):
+                    <?php else: $no = $offset + 1; foreach ($items as $it):
                         $stok  = (int)$it['stok'];
                         $aktif = !$cfg['aktif'] || filter_var($it['aktif'] ?? true, FILTER_VALIDATE_BOOLEAN);
                     ?>
@@ -442,6 +509,39 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
                     </tbody>
                 </table>
             </div>
+
+            <!-- NAVIGASI PAGINATION -->
+            <?php if ($total_items > 0): ?>
+                <div class="pagination-wrapper">
+                    <div class="pagination-info">
+                        Menampilkan <?= $offset + 1 ?>–<?= min($offset + $per_page, $total_items) ?> dari <?= $total_items ?> item
+                    </div>
+
+                    <?php if ($total_pages > 1): ?>
+                        <div class="pagination-nav">
+                            <?php $prev_query = http_build_query(array_merge($_GET, ['page' => $page - 1])); ?>
+                            <a href="?<?= e($prev_query) ?>" class="page-link <?= ($page <= 1) ? 'disabled' : '' ?>">
+                                &laquo;
+                            </a>
+
+                            <?php for ($p = 1; $p <= $total_pages; $p++): ?>
+                                <?php $page_query = http_build_query(array_merge($_GET, ['page' => $p])); ?>
+                                <a href="?<?= e($page_query) ?>" class="page-link <?= ($p === $page) ? 'active' : '' ?>">
+                                    <?= $p ?>
+                                </a>
+                            <?php endfor; ?>
+
+                            <?php $next_query = http_build_query(array_merge($_GET, ['page' => $page + 1])); ?>
+                            <a href="?<?= e($next_query) ?>" class="page-link <?= ($page >= $total_pages) ? 'disabled' : '' ?>">
+                                &raquo;
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+            <!-- AKHIR PAGINATION -->
+
+        </div> <!-- Akhir dari <div class="card"> -->
         </div>
     </main>
 </div>

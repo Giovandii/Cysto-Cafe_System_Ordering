@@ -208,7 +208,7 @@ $items       = array_slice($items, $offset, $per_page);
         }
 
         /* pagenation */
-                /* ================= STYLING PAGINATION ================= */
+               
         .pagination-wrapper {
             display: flex;
             justify-content: space-between;
