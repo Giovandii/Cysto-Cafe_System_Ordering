@@ -21,8 +21,6 @@ if (($_GET['fragment'] ?? '') === '1') {
     exit;
 }
 
-// Filter Status dari tombol tab di atas
-$filter_status = $_GET['status'] ?? 'semua';
 $filter_waktu = $_GET['waktu'] ?? 'hari_ini';
 $search_query = $_GET['q'] ?? '';
 $search_by = $_GET['by'] ?? 'id';
@@ -30,20 +28,13 @@ $search_by = $_GET['by'] ?? 'id';
 $per_page = 10;
 $page = max(1, (int)($_GET['page'] ?? 1));
 
-// Susun klausa WHERE
-// Whitelist nilai filter
-$pilihan_status = ['semua', 'terlayani'];
+// Whitelist nilai filter waktu
 $pilihan_waktu  = ['hari_ini', 'kemarin', 'minggu_ini', 'bulan_ini', 'semua'];
-if (!in_array($filter_status, $pilihan_status, true)) $filter_status = 'semua';
 if (!in_array($filter_waktu, $pilihan_waktu, true))   $filter_waktu  = 'hari_ini';
 
-// Susun klausa WHERE
-$sql_where = " WHERE 1=1";
+// Susun klausa WHERE: riwayat hanya pesanan selesai (Terlayani)
+$sql_where = " WHERE LOWER(p.status) = 'selesai'";
 $params = [];
-
-if ($filter_status === 'terlayani') {
-    $sql_where .= " AND LOWER(p.status) = 'selesai'";
-}
 
 // Rentang waktu [mulai, akhir) dalam zona waktu kafe
 $tz       = new DateTimeZone('Asia/Jakarta');
@@ -110,7 +101,6 @@ for ($i = 1; $i <= $total_pages; $i++) {
 }
 
 $params_nav = [
-    'status' => $filter_status,
     'waktu'  => $filter_waktu,
     'q'      => $search_query,
     'by'     => $search_by
@@ -118,12 +108,12 @@ $params_nav = [
 
 // Susun Query Berdasarkan Filter + Pagination
 $sql = "
-    SELECT p.id_pesanan, p.waktu_pesan, p.id_meja, p.total, p.status,
+    SELECT p.id_pesanan, p.waktu_pesan, p.id_meja, p.total,
            COALESCE(t.metode, '-') AS metode, t.waktu_transaksi
     FROM pesanan p
     LEFT JOIN transaksi t ON p.id_pesanan = t.id_pesanan
 " . $sql_where . "
-    ORDER BY p.waktu_pesan ASC
+    ORDER BY p.waktu_pesan DESC
     LIMIT " . (int)$per_page . " OFFSET " . (int)$offset;
 
 $stmt = $pdo->prepare($sql);
@@ -161,7 +151,7 @@ $history_orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <!-- Panel Pembungkus Utama -->
             <div class="order-main-panel">
 
-                <!-- Baris Filter 1: Filter Waktu & Tab Status (Semua, Terlayani, Batal) -->
+                <!-- Baris Filter 1: Filter Waktu -->
                 <div class="top-filter-row">
                     <!-- Dropdown Filter Waktu -->
                     <div class="time-filter-box">
@@ -170,24 +160,17 @@ $history_orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         </svg>
                         <span>Filter Waktu:</span>
                         <select onchange="location = this.value;">
-                            <option value="?waktu=hari_ini&status=<?= e($filter_status) ?>" <?= $filter_waktu === 'hari_ini' ? 'selected' : '' ?>>Hari ini</option>
-                            <option value="?waktu=kemarin&status=<?= e($filter_status) ?>" <?= $filter_waktu === 'kemarin' ? 'selected' : '' ?>>Kemarin</option>
-                            <option value="?waktu=minggu_ini&status=<?= e($filter_status) ?>" <?= $filter_waktu === 'minggu_ini' ? 'selected' : '' ?>>Minggu ini</option>
-                            <option value="?waktu=bulan_ini&status=<?= e($filter_status) ?>" <?= $filter_waktu === 'bulan_ini' ? 'selected' : '' ?>>Bulan ini</option>
+                            <option value="?waktu=hari_ini" <?= $filter_waktu === 'hari_ini' ? 'selected' : '' ?>>Hari ini</option>
+                            <option value="?waktu=kemarin" <?= $filter_waktu === 'kemarin' ? 'selected' : '' ?>>Kemarin</option>
+                            <option value="?waktu=minggu_ini" <?= $filter_waktu === 'minggu_ini' ? 'selected' : '' ?>>Minggu ini</option>
+                            <option value="?waktu=bulan_ini" <?= $filter_waktu === 'bulan_ini' ? 'selected' : '' ?>>Bulan ini</option>
                         </select>
-                    </div>
-
-                    <!-- Tombol Tab Status: Sesuai Figma [Semua] [Terlayani] [Batal] -->
-                    <div class="status-tab-group">
-                        <a href="?status=semua&waktu=<?= e($filter_waktu) ?>" class="btn-tab <?= $filter_status === 'semua' ? 'active' : '' ?>">Semua</a>
-                        <a href="?status=terlayani&waktu=<?= e($filter_waktu) ?>" class="btn-tab <?= $filter_status === 'terlayani' ? 'active' : '' ?>">Terlayani</a>
                     </div>
                 </div>
 
                 <!-- Baris Filter 2: Search Input & Cari Berdasarkan -->
                 <div class="filter-bar" style="margin-bottom: 20px;">
                     <form method="GET" class="search-group">
-                        <input type="hidden" name="status" value="<?= e($filter_status) ?>">
                         <input type="hidden" name="waktu" value="<?= e($filter_waktu) ?>">
                         <div class="search-input-box">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -227,28 +210,21 @@ $history_orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </tr>
     <?php else: ?>
         <?php foreach ($history_orders as $h): ?>
-            <?php
-                $is_selesai = strtolower($h['status']) === 'selesai';
-                $badge_class = $is_selesai ? 'badge-success' : 'badge-danger';
-                $label = $is_selesai ? 'Terlayani' : 'Batal';
-            ?>
             <tr>
                 <td class="fw-bold"><?= e($h['id_pesanan']) ?></td>
                 <td><?= date('d-m-Y, H:i:s', strtotime($h['waktu_pesan'])) ?></td>
                 <td><?= e(label_meja($h['id_meja'])) ?></td>
                 <td><?= strtoupper(e($h['metode'])) ?></td>
                 <td class="fw-bold">Rp<?= number_format($h['total'], 0, ',', '.') ?></td>
-                <td><span class="badge <?= $badge_class ?>"><?= $label ?></span></td>
+                <td><span class="badge badge-success">Terlayani</span></td>
                 <td class="action-btns">
                     <!-- Detail membuka popup -->
-                    <a href="?order_id=<?= urlencode($h['id_pesanan']) ?>&status=<?= e($filter_status) ?>"
+                    <a href="?order_id=<?= urlencode($h['id_pesanan']) ?>"
                        data-detail="<?= e($h['id_pesanan']) ?>"
                        class="btn-action btn-detail" style="text-decoration:none;">Detail</a>
-                    <?php if ($is_selesai): ?>
-                        <!-- Cetak membuka popup detail pesanan ini lalu mencetaknya -->
-                        <button type="button" class="btn-action"
-                                data-detail="<?= e($h['id_pesanan']) ?>" data-cetak="1">Cetak</button>
-                    <?php endif; ?>
+                    <!-- Cetak membuka popup detail pesanan ini lalu mencetaknya -->
+                    <button type="button" class="btn-action"
+                            data-detail="<?= e($h['id_pesanan']) ?>" data-cetak="1">Cetak</button>
                 </td>
             </tr>
         <?php endforeach; ?>
