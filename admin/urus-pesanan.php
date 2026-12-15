@@ -93,6 +93,7 @@ $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 //    kecuali setelah simpan (?pesan=sukses), supaya popup tidak muncul lagi.
 $selected_id = $_GET['order_id'] ?? '';
 $pesan_sukses = (($_GET['pesan'] ?? '') === 'sukses');
+$pesan_gagal  = (($_GET['pesan'] ?? '') === 'gagal');
 $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
 ?>
 <!DOCTYPE html>
@@ -127,6 +128,8 @@ $buka_awal = ($selected_id !== '' && !$pesan_sukses) ? $selected_id : '';
 
                 <?php if ($pesan_sukses): ?>
                     <p class="pop-flash" role="status">Perubahan pesanan berhasil disimpan.</p>
+                <?php elseif ($pesan_gagal): ?>
+                    <p class="pop-flash pop-flash-gagal" role="alert">Perubahan tidak disimpan: status wajib dipilih dan uang diterima (cash) wajib diisi minimal sebesar total. Periksa lagi pesanan ini.</p>
                 <?php endif; ?>
 
                 <!-- Filter & Search Bar -->

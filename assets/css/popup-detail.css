@@ -113,6 +113,7 @@ dialog.pop-detail::backdrop { background: rgba(56, 37, 25, .42); }
 .pop-loading, .pop-error { padding: 28px; text-align: center; }
 .pop-error { color: #BA5D4F; }
 .pop-flash { padding: 10px 14px; margin-bottom: 14px; border-radius: 8px; background: #E6F2E6; color: #2D5A2D; font-size: 14px; }
+.pop-flash-gagal { background: #F9E8E5; color: #BA5D4F; }
 
 @media (max-width: 700px) {
     .pop-body { flex-direction: column; }

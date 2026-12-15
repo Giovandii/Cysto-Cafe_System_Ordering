@@ -137,7 +137,7 @@ function render_detail_pesanan(array $detail, string $mode = 'urus'): void
                        inputmode="numeric"
                        placeholder="<?= $isQris ? $fmt($total) : 'Masukkan nominal...' ?>"
                        value="<?= $isQris ? $fmt($total) : $fmtAngka($uangDiterima) ?>"
-                       <?= $lockUang ? 'readonly' : '' ?>>
+                       <?= $lockUang ? 'readonly' : 'required' ?>>
 
                 <?php if (!$lockUang): ?>
                     <div class="pop-nominals no-print">
@@ -171,6 +171,11 @@ function render_detail_pesanan(array $detail, string $mode = 'urus'): void
                             'diproses' => 'Proses',
                             'selesai'  => 'Selesai',
                         ];
+                        // Pertahankan status sekarang; fallback ke 'menunggu_pembayaran' (cash) bila tidak dikenal.
+                        // Tanpa ini $statusDefault kosong dan pesanan tersimpan dengan status '' (hilang dari semua tabel).
+                        $statusDefault = in_array($statusNow, ['menunggu_pembayaran', 'diproses', 'selesai'], true)
+                            ? $statusNow
+                            : 'menunggu_pembayaran';
                     }
                     else {
                         $opsiStatus = [
@@ -181,7 +186,7 @@ function render_detail_pesanan(array $detail, string $mode = 'urus'): void
                     }
                     ?>
                     <p class="pop-judul">Status</p>
-                    <input type="hidden" name="status" id="pop-status-val" value="<?= e($statusDefault) ?>">
+                    <input type="hidden" name="status" id="pop-status-val" value="<?= e($statusDefault) ?>" required>
                     <div class="pop-status-group no-print">
                         <?php foreach ($opsiStatus as $val => $lbl): ?>
                             <button type="button"

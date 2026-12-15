@@ -118,18 +118,33 @@
         }
     });
 
-    // Validasi saat submit jika uang diterima diisi kurang dari total bayar
+    // Validasi saat submit: status wajib dipilih, uang diterima (cash) wajib diisi dan >= total.
+    // Status tidak bisa hanya andalkan atribut required di hidden input (diabaikan browser),
+    // jadi dicek eksplisit di sini dan divalidasi ulang di server (koneksi.php).
     document.addEventListener('submit', function (ev) {
-        if (ev.target && ev.target.id === 'pop-order-form') {
-            var inpUang = document.getElementById('pop-uang-diterima');
-            if (inpUang && !inpUang.readOnly && inpUang.getAttribute('data-qris') !== '1') {
-                var total = parseInt(inpUang.getAttribute('data-total') || '0', 10);
-                var uang = ambilAngka(inpUang.value);
-                if (uang > 0 && uang < total) {
-                    ev.preventDefault();
-                    alert('Uang diterima masih kurang dari Total Bayar (Rp' + formatRibuan(total) + ').');
-                    inpUang.focus();
-                }
+        if (!ev.target || ev.target.id !== 'pop-order-form') return;
+
+        var hiddenStatus = document.getElementById('pop-status-val');
+        if (hiddenStatus && String(hiddenStatus.value || '').trim() === '') {
+            ev.preventDefault();
+            alert('Status pesanan wajib dipilih.');
+            var pillPertama = isi.querySelector('[data-status-val]');
+            if (pillPertama) pillPertama.focus();
+            return;
+        }
+
+        var inpUang = document.getElementById('pop-uang-diterima');
+        if (inpUang && !inpUang.readOnly && inpUang.getAttribute('data-qris') !== '1') {
+            var total = parseInt(inpUang.getAttribute('data-total') || '0', 10);
+            var uang = ambilAngka(inpUang.value);
+            if (uang === 0) {
+                ev.preventDefault();
+                alert('Uang diterima wajib diisi.');
+                inpUang.focus();
+            } else if (uang < total) {
+                ev.preventDefault();
+                alert('Uang diterima masih kurang dari Total Bayar (Rp' + formatRibuan(total) + ').');
+                inpUang.focus();
             }
         }
     });

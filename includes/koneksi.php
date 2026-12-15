@@ -15,9 +15,9 @@ try {
 // PROSES UPDATE STATUS PESANAN OLEH KASIR/ADMIN
 // PROSES UPDATE STATUS PESANAN OLEH KASIR/ADMIN/DAPUR
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_order') {
-    $id_pesanan   = $_POST['id_pesanan'] ?? '';
-    $status_baru  = $_POST['status'] ?? 'menunggu_pembayaran';
-    $metode_bayar = $_POST['metode'] ?? 'tunai';
+    $id_pesanan   = trim((string)($_POST['id_pesanan'] ?? ''));
+    $status_baru  = trim((string)($_POST['status'] ?? ''));
+    $metode_bayar = trim((string)($_POST['metode'] ?? '')) ?: 'tunai';
     $role_user    = strtolower($_SESSION['role'] ?? 'kasir');
     $kasir_user   = $_SESSION['username'] ?? 'kasir1';
 
@@ -33,6 +33,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $stmt_cek = $pdo->prepare("SELECT total FROM pesanan WHERE id_pesanan = :id");
         $stmt_cek->execute([':id' => $id_pesanan]);
         $total_bayar = (float)($stmt_cek->fetchColumn() ?: 0);
+
+        // Validasi SEBELUM update: status wajib terisi & masuk whitelist role.
+        // Tanpa ini status '' lolos ke DB dan pesanan hilang dari semua tabel
+        // (urus-pesanan hanya menampilkan menunggu_pembayaran/menunggu/diproses, riwayat hanya selesai).
+        $whitelist_status = [
+            'dapur' => ['diproses', 'selesai'],
+            'admin' => ['menunggu_pembayaran', 'diproses', 'selesai'],
+        ];
+        $status_diizinkan = $whitelist_status[$role_user] ?? ['menunggu_pembayaran', 'diproses'];
+        if (!in_array($status_baru, $status_diizinkan, true)) {
+            header("Location: urus-pesanan.php?order_id=" . urlencode($id_pesanan) . "&pesan=gagal");
+            exit;
+        }
+
+        // Cash (non-dapur, non-QRIS): uang diterima wajib diisi dan >= total.
+        // QRIS otomatis sebesar total; dapur tidak mengubah uang.
+        if ($role_user !== 'dapur' && strtolower($metode_bayar) !== 'qris') {
+            $raw_terbayar_validasi = preg_replace('/[^0-9]/', '', (string)($_POST['terbayar'] ?? ''));
+            if ($raw_terbayar_validasi === '' || (float)$raw_terbayar_validasi < $total_bayar) {
+                header("Location: urus-pesanan.php?order_id=" . urlencode($id_pesanan) . "&pesan=gagal");
+                exit;
+            }
+        }
 
         // 1. Update status di tabel pesanan
         $stmt_up = $pdo->prepare("UPDATE pesanan SET status = :status WHERE id_pesanan = :id");

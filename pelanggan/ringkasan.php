@@ -35,10 +35,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $id_pesanan = 'ORD-' . strtoupper(substr(uniqid(), -4));
     $metode_pembayaran = strtolower($_POST['metode_pembayaran'] ?? 'kasir');
 
+    $stok_gagal = '';
+
     try {
         $pdo->beginTransaction();
 
-        // 1. Simpan ke tabel pesanan
+        // 1. Potong stok lebih dulu, atomik dan all-or-nothing.
+        //    Agregasi per id_menu (keranjang terpisah per catatan), urut id_menu ASC
+        //    agar cart multi-item tidak deadlock satu sama lain.
+        $per_menu = [];
+        $nama_menu = [];
+        foreach ($_SESSION['keranjang'] as $item) {
+            $id_menu = (int)$item['id_menu'];
+            $per_menu[$id_menu] = ($per_menu[$id_menu] ?? 0) + (int)$item['jumlah'];
+            $nama_menu[$id_menu] = $item['nama'];
+        }
+        ksort($per_menu);
+
+        // UPDATE bersyarat: hanya berhasil jika stok mencukupi.
+        // Transaksi lawan menunggu lock baris menu, lalu WHERE dievaluasi ulang
+        // pada stok terbaru — yang kalah mendapat rowCount 0 dan ditolak.
+        $stmt_kurang_stok = $pdo->prepare("
+            UPDATE menu
+            SET stok = stok - :jumlah_set
+            WHERE id_menu = :id_menu AND stok >= :jumlah_cek
+        ");
+        $stmt_cek_stok = $pdo->prepare("SELECT stok FROM menu WHERE id_menu = :id_menu");
+
+        foreach ($per_menu as $id_menu => $jumlah) {
+            $stmt_kurang_stok->execute([
+                ':jumlah_set' => $jumlah,
+                ':jumlah_cek' => $jumlah,
+                ':id_menu'    => $id_menu,
+            ]);
+
+            if ($stmt_kurang_stok->rowCount() !== 1) {
+                $stmt_cek_stok->execute([':id_menu' => $id_menu]);
+                $sisa = $stmt_cek_stok->fetchColumn();
+                $sisa = $sisa === false ? 0 : max(0, (int)$sisa);
+                $stok_gagal = 'Stok ' . ($nama_menu[$id_menu] ?? 'menu') . ' hanya ' . $sisa
+                    . ' porsi, kamu memesan ' . $jumlah . ' porsi.';
+                throw new Exception('stok_habis');
+            }
+        }
+
+        // 2. Simpan ke tabel pesanan
         $stmt_pesanan = $pdo->prepare("
             INSERT INTO pesanan (id_pesanan, waktu_pesan, id_meja, total, status)
             VALUES (:id, NOW(), :meja, :total, 'menunggu_pembayaran')
@@ -49,38 +90,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             ':total' => $total_bayar
         ]);
 
-        // 2. Simpan setiap item ke tabel detail_pesanan
- $stmt_detail = $pdo->prepare("
-    INSERT INTO detail_pesanan (id_pesanan, id_menu, jumlah, harga_satuan, subtotal, catatan)
-    VALUES (:id_pesanan, :id_menu, :jumlah, :harga, :subtotal, :catatan)
-");
-// Siapkan query untuk memotong stok di tabel menu
-// Menggunakan GREATEST(0, stok - jumlah) agar stok tidak menjadi minus (< 0)
-$stmt_kurang_stok = $pdo->prepare("
-    UPDATE menu 
-    SET stok = GREATEST(0, stok - :jumlah) 
-    WHERE id_menu = :id_menu
-");
-foreach ($_SESSION['keranjang'] as $item) {
-    $subtotal = $item['harga'] * $item['jumlah'];
-    
-    // Simpan rincian pesanan
-    $stmt_detail->execute([
-        ':id_pesanan' => $id_pesanan,
-        ':id_menu'    => $item['id_menu'],
-        ':jumlah'     => $item['jumlah'],
-        ':harga'      => $item['harga'],
-        ':subtotal'   => $subtotal,
-        ':catatan'    => !empty($item['catatan']) ? $item['catatan'] : null
-    ]);
-    // Potong stok menu sesuai jumlah yang dibeli pelanggan
-    $stmt_kurang_stok->execute([
-        ':jumlah'  => $item['jumlah'],
-        ':id_menu' => $item['id_menu']
-    ]);
-}
+        // 3. Simpan setiap item ke tabel detail_pesanan (per catatan, seperti semula)
+        $stmt_detail = $pdo->prepare("
+            INSERT INTO detail_pesanan (id_pesanan, id_menu, jumlah, harga_satuan, subtotal, catatan)
+            VALUES (:id_pesanan, :id_menu, :jumlah, :harga, :subtotal, :catatan)
+        ");
+        foreach ($_SESSION['keranjang'] as $item) {
+            $subtotal = $item['harga'] * $item['jumlah'];
 
-        // 3. Simpan pilihan metode awal ke tabel transaksi
+            $stmt_detail->execute([
+                ':id_pesanan' => $id_pesanan,
+                ':id_menu'    => $item['id_menu'],
+                ':jumlah'     => $item['jumlah'],
+                ':harga'      => $item['harga'],
+                ':subtotal'   => $subtotal,
+                ':catatan'    => !empty($item['catatan']) ? $item['catatan'] : null
+            ]);
+        }
+
+        // 4. Simpan pilihan metode awal ke tabel transaksi
         $id_trx = 'TRX-' . strtoupper(substr(uniqid(), -4));
         $stmt_trx = $pdo->prepare("
             INSERT INTO transaksi (id_transaksi, id_pesanan, total_bayar, metode, terbayar, kembali)
@@ -96,15 +124,30 @@ foreach ($_SESSION['keranjang'] as $item) {
 
         $pdo->commit();
 
-        // 4. Kosongkan keranjang setelah berhasil disimpan
+        // 5. Kosongkan keranjang setelah berhasil disimpan
         unset($_SESSION['keranjang']);
 
-        // 5. Redirect ke halaman detail pesanan (tahap pembayaran & status)
+        // 6. Redirect ke halaman detail pesanan (tahap pembayaran & status)
         header("Location: order-detail.php?order_id=" . urlencode($id_pesanan) . "&metode=" . urlencode($metode_pembayaran));
         exit;
 
     } catch (Exception $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        if ($stok_gagal !== '') {
+            // Kalah race / stok berkurang sejak item masuk keranjang:
+            // pangkas keranjang ke stok terkini, lalu tampilkan alasannya di keranjang.
+            $pesan_stok = sesuaikan_keranjang_dengan_stok($pdo);
+            if (empty($pesan_stok)) {
+                $pesan_stok = [$stok_gagal];
+            }
+            $_SESSION['pesan_stok'] = $pesan_stok;
+            header("Location: keranjang.php");
+            exit;
+        }
+
         $error_msg = "Gagal memproses pesanan: " . $e->getMessage();
     }
 }
