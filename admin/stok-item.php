@@ -128,6 +128,11 @@ $items       = array_slice($items, $offset, $per_page);
             align-items: center;
             gap: 5px;
         }
+        /*nbadge stok habis */
+        .badge-stok-habis {
+            background-color: #F8D7DA;
+            color: #842029; 
+        }
 
         /* Tombol Aksi Pensil */
         .btn-edit-icon {
@@ -341,9 +346,9 @@ $items       = array_slice($items, $offset, $per_page);
                                             <span class="badge-jenis"><?= ucfirst(e($item['kategori'] ?? 'Makanan')) ?></span>
                                         </td>
                                         <td style="text-align: center;">
-                                            <span class="badge-stok">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                                <span class="stock-val"><?= (int)$item['stok'] ?></span>
+                                            <?php $stok = (int)$item['stok']; ?>
+                                                <span class="badge-stok <?= $stok === 0 ? 'badge-stok-habis' : '' ?>">
+                                                <span class="stock-val"><?= $stok ?></span>
                                             </span>
                                         </td>
                                         <td style="text-align: center;">
