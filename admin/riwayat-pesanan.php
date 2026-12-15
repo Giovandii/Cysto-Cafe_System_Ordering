@@ -123,7 +123,7 @@ $sql = "
     FROM pesanan p
     LEFT JOIN transaksi t ON p.id_pesanan = t.id_pesanan
 " . $sql_where . "
-    ORDER BY p.waktu_pesan DESC
+    ORDER BY p.waktu_pesan ASC
     LIMIT " . (int)$per_page . " OFFSET " . (int)$offset;
 
 $stmt = $pdo->prepare($sql);
