@@ -357,7 +357,38 @@ $items       = array_slice($items, $offset, $per_page);
                         </tbody>
                     </table>
                 </div>
+                                <!-- Pagination -->
+                <?php if ($total_items > 0): ?>
+                    <div class="pagination-wrapper">
+                        <div class="pagination-info">
+                            Menampilkan <?= $offset + 1 ?>–<?= min($offset + $per_page, $total_items) ?> dari <?= $total_items ?> item
+                        </div>
 
+                        <?php if ($total_pages > 1): ?>
+                            <div class="pagination-nav">
+                                <!-- Tombol Sebelumnya -->
+                                <?php $prev_query = http_build_query(array_merge($_GET, ['page' => $page - 1])); ?>
+                                <a href="?<?= e($prev_query) ?>" class="page-link <?= ($page <= 1) ? 'disabled' : '' ?>">
+                                    &laquo;
+                                </a>
+
+                                <!-- Nomor Halaman -->
+                                <?php for ($p = 1; $p <= $total_pages; $p++): ?>
+                                    <?php $page_query = http_build_query(array_merge($_GET, ['page' => $p])); ?>
+                                    <a href="?<?= e($page_query) ?>" class="page-link <?= ($p === $page) ? 'active' : '' ?>">
+                                        <?= $p ?>
+                                    </a>
+                                <?php endfor; ?>
+
+                                <!-- Tombol Selanjutnya -->
+                                <?php $next_query = http_build_query(array_merge($_GET, ['page' => $page + 1])); ?>
+                                <a href="?<?= e($next_query) ?>" class="page-link <?= ($page >= $total_pages) ? 'disabled' : '' ?>">
+                                    &raquo;
+                                </a>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </main>
     </div>
