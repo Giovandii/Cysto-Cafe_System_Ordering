@@ -227,7 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'simpan'
             $nilai  = [$nama, $jenis, (int)$harga, (int)$stok];
             if ($gambar_baru !== null) { $kolom[] = $cfg['gambar']; $nilai[] = $gambar_baru; }
             if ($cfg['varian'])        { $kolom[] = $cfg['varian']; $nilai[] = $varian !== '' ? $varian : null; }
-            if ($cfg['aktif']) { $kolom[] = $cfg['aktif']; $nilai[] = $aktif; }
+            if ($cfg['aktif'] && $id === 0) { $kolom[] = $cfg['aktif']; $nilai[] = $aktif; }
             $kolom[] = $cfg['deskripsi']; $nilai[] = $deskripsi !== '' ? $deskripsi : null;
 
             try {
@@ -601,13 +601,6 @@ $path_gambar  = '..' . $cfg['folder_gambar'];
             <label>Deskripsi
                 <textarea name="deskripsi" id="f-deskripsi" placeholder="Deskripsi singkat menu (opsional)..."></textarea>
             </label>
-
-            <?php if ($cfg['aktif']): ?>
-            <label class="check-row">
-                <input type="checkbox" name="aktif" id="f-aktif" value="1" checked>
-                <span>Tampilkan di menu pelanggan</span>
-            </label>
-            <?php endif; ?>
 
         </div>
 
