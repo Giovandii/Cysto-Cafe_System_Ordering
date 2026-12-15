@@ -12,3 +12,5 @@ zerops:
         DB_NAME: ${postgres_dbName}
         DB_USER: ${postgres_user}
         DB_PASS: ${postgres_password}
+        MIDTRANS_IS_PRODUCTION: false
+        TZ: Asia/Jakarta
