@@ -54,6 +54,13 @@ try {
 } catch (PDOException $e) {
     $items = [];
 }
+
+$per_page    = 10; 
+$total_items = count($items);
+$total_pages = max(1, (int)ceil($total_items / $per_page));
+$page        = max(1, min($total_pages, (int)($_GET['page'] ?? 1)));
+$offset      = ($page - 1) * $per_page;
+$items       = array_slice($items, $offset, $per_page);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -193,6 +200,62 @@ try {
             display: flex;
             align-items: center;
             gap: 6px;
+        }
+
+        /* pagenation */
+                /* ================= STYLING PAGINATION ================= */
+        .pagination-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #EFE7DE;
+        }
+
+        .pagination-info {
+            font-size: 13px;
+            color: #7A6252;
+        }
+
+        .pagination-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .page-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid #E2D9D0;
+            background-color: #FFFFFF;
+            color: #5A3D2D;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .page-link:hover:not(.disabled):not(.active) {
+            background-color: #EFE7DE;
+        }
+
+        .page-link.active {
+            background-color: #5A3D2D;
+            border-color: #5A3D2D;
+            color: #FFFFFF;
+        }
+
+        .page-link.disabled {
+            opacity: 0.45;
+            pointer-events: none;
         }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
